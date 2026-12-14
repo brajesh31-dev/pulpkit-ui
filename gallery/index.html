@@ -154,7 +154,7 @@ for (const it of ITEMS) {
   grid.append(card);
   it.wire(card.querySelector(it.tag), card);
   for (const b of card.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
-    const text = b.dataset.copy === 'cmd' ? `npx shadcn add ${REPO}/${it.id}` : prompt(it), was = b.textContent;
+    const text = b.dataset.copy === 'cmd' ? `npx shadcn@4.24.1 add https://brajesh31-dev.github.io/pulpkit-ui/r/${it.id}.json` : prompt(it), was = b.textContent;
     try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch { b.textContent = 'Could not copy'; }
     setTimeout(() => (b.textContent = was), 1400);
   });

@@ -21,6 +21,7 @@ jobs:
           node-version: 24.14.0
           package-manager-cache: false
       - run: node tools/audit-repository.mjs
+      - run: python3 tools/check-doc-links.py
       - name: Audit runtime dependency graph
         run: |
           mkdir "$RUNNER_TEMP/runtime-audit"

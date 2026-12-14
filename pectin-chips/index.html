@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Choose and release multiple fruit chips on a porcelain PulpKit tray by Brajesh Kumar.">
+<title>Pectin Chip List | PulpKit UI</title>
+<style>
+  *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 35% 0%,#fff8e8,#eee1d3 75%);color:#38291f;font:1rem/1.55 system-ui,sans-serif}
+  main{width:min(calc(100% - 1.5rem),45rem);margin:2.6rem auto}
+  h1{font:700 clamp(2.15rem,6vw,3.4rem)/1.08 Georgia,serif;margin:.35em 0}
+  a{color:#77392e}a:focus-visible,button:focus-visible{outline:3px solid #254957;outline-offset:3px}
+  form{margin-top:1.2rem;padding:clamp(.65rem,3vw,1.25rem);border-radius:1.3rem;border:1px solid #ceb89e;background:#faf3e8;box-shadow:0 .9rem 1.4rem #62422521}
+  .actions{display:flex;gap:.48rem;flex-wrap:wrap;margin-top:.82rem}
+  button{padding:.38rem .72rem;border:1px solid #ad8d75;border-radius:.6rem;background:#fff9f1;color:#403023;font:inherit}
+  output{display:block;min-height:1.65rem;margin-top:.55rem}
+</style>
+<script defer src="../core.js"></script>
+<script defer src="./pectin-chips.js"></script>
+</head>
+<body>
+<main>
+  <nav aria-label="Breadcrumb"><a href="../">PulpKit UI</a> / <a href="../gallery/#pectin-chips">Gallery</a></nav>
+  <h1>Pectin Chip List</h1>
+  <p>Press a fruit chip to seat it in the batch, or press it again to lift it away. The tray holds several fruits at once. With a keyboard, Tab between chips and use Space to change one.</p>
+  <form id="batch">
+    <pulpkit-pectin-chips name="fruit" label="Fruits for the small batch" value="yuzu" required></pulpkit-pectin-chips>
+    <div class="actions"><button type="submit">Confirm batch</button><button type="reset">Reset</button></div>
+    <output aria-live="polite">Golden Yuzu starts in the batch.</output>
+  </form>
+</main>
+<script>
+  const form=document.querySelector('form'), out=form.querySelector('output');
+  form.addEventListener('change', event => {
+    if (event.target.localName !== 'pulpkit-pectin-chips') return;
+    const count=event.detail.selected.length;
+    out.textContent=count ? count+' fruit chip'+(count===1?'':'s')+' selected.' : 'No fruits selected.';
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const value = new FormData(form).getAll('fruit');
+    out.textContent='Batch confirmed: '+value.join(', ')+'.';
+  });
+  form.addEventListener('reset',()=>{out.textContent='Golden Yuzu starts in the batch.';});
+</script>
+</body>
+</html>

@@ -2,13 +2,14 @@
 
 ## Supported releases
 
-| Version | Status |
-|---|---|
-| 1.0.x | Current release line; use latest verified patch |
-| Pre-release candidates | Not supported for production |
+Use the latest verified version shown in [Release status](docs/RELEASE-STATUS.md) for the channel you use. Mainline previews, archives under review, and pages without a matching release tag are not stable releases. An older version is not promised a backport. GitHub Packages, public npm and Pages can have different publication states.
 
 ## Report privately
 
-Use GitHub private vulnerability reporting if enabled, or contact the maintainer through [his portfolio](https://brajesh31.com/#contact) to establish a private channel. Provide affected version/commit, minimal safe reproduction, impact, browser and suggested mitigation. Do not publish exploit details, tokens, personal data or customer logs. Reports are handled on a best-effort basis; no fixed response SLA is promised.
+Prefer GitHub private vulnerability reporting when available. Otherwise use the [maintainer's contact page](https://brajesh31.com/#contact) to request a private channel. Include the affected version or commit, which distribution channel you used, a minimal safe demonstration, the affected browser or runtime, and the impact. Omit access tokens, personal records, production logs, or material that would unnecessarily expose another application. This project is maintained on a best-effort basis and does not promise a response deadline.
 
-The library is browser-side presentation, not an authorization layer. Treat form values and events as untrusted; enforce application validation and authorization independently. Keep credentials out of .npmrc commits and use versioned archives with integrity checks. See [security engineering](docs/SECURITY-ENGINEERING.md).
+## Integration boundaries
+
+PulpKit is client-side presentation. A custom event, submitted form value or animation does not authenticate a user or approve a transaction. Validate inputs and enforce authorization in the application using PulpKit. Keep checked-out release scripts, registry credentials and private test fixtures separate. Compare release archive checksums before installation when a checksum is available, and do not treat a passing scanner as proof of absence of risk.
+
+See [security engineering](docs/SECURITY-ENGINEERING.md), [privacy](PRIVACY.md), and [support](SUPPORT.md).

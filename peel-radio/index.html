@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Try Peel Radio Rail, a PulpKit UI single-choice control by Brajesh Kumar.">
+  <title>Peel Radio Rail | PulpKit UI</title>
+  <style>
+    :root{color-scheme:light}
+    *{box-sizing:border-box}
+    body{margin:0;color:#392822;background:radial-gradient(ellipse at top,#fff6d9,#f3e4d2 45%,#e8d3c3);font:400 1rem/1.55 system-ui,sans-serif}
+    main{max-width:55rem;margin:auto;padding:clamp(1.15rem,5.5vw,4.5rem);min-height:100vh}
+    .kicker{font-size:.76rem;letter-spacing:.17em;text-transform:uppercase;font-weight:750;color:#653a2b}
+    h1{font:700 clamp(2.55rem,8vw,5rem)/1.02 Georgia,serif;margin:.3em 0 .17em;letter-spacing:-.045em}
+    .intro{max-width:55ch;margin:.65rem 0 1.85rem;color:#543f37}
+    .bench{outline:1px solid #b79b83;border-radius:1.55rem;padding:clamp(.78rem,3.5vw,1.4rem);background:#fff9ecaa;box-shadow:0 1rem 2.8rem #6e40341a}
+    .controls{display:flex;gap:.5rem;flex-wrap:wrap;margin-block:.95rem .4rem}
+    button{padding:.52rem .8rem;min-height:2.65rem;border:1px solid #75473b;border-radius:.62rem;background:#fffaf3;color:#573228;font-weight:650;cursor:pointer}
+    button[type=submit]{background:#6d3327;color:#fffbef}
+    [aria-pressed=true]{border-width:2px}
+    a{color:#66362e;text-underline-offset:.16em}
+    :focus-visible{outline:3px solid #213948;outline-offset:3px}
+    #receipt{display:block;min-height:1.6rem;color:#5d3026}
+    .notes{margin:1.4rem 0 0;color:#513f39;font-size:.92rem}
+  </style>
+  <script defer src="../core.js"></script>
+  <script defer src="./peel-radio.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Demo navigation"><a href="../">PulpKit UI</a> / Component preview</nav>
+    <p class="kicker">Orchard series · 01 · Single choice</p>
+    <h1>Peel Radio Rail</h1>
+    <p class="intro">Choose one citrus for the tasting tray. Each choice opens a split rind and leaves a soft stain on the porcelain. The control works like a native radio group, even with sound and motion off.</p>
+    <form class="bench" id="tasting">
+      <pulpkit-peel-radio name="citrus" label="Select one citrus" value="yuzu" required></pulpkit-peel-radio>
+      <div class="controls">
+        <button type="submit">Check form value</button>
+        <button type="reset">Reset</button>
+        <button type="button" id="mute" aria-pressed="false">Mute effects</button>
+      </div>
+      <output id="receipt" aria-live="polite">Try a choice, then check the submitted value.</output>
+    </form>
+    <p class="notes">Keyboard: Tab into the group, use arrow keys to select another choice, or Home / End to jump. Space activates the focused radio. The animation follows your system motion setting. This preview does not send any form data to a server.</p>
+  </main>
+  <script type="module">
+    const form = document.querySelector('#tasting');
+    const output = document.querySelector('#receipt');
+    const mute = document.querySelector('#mute');
+    await customElements.whenDefined('pulpkit-peel-radio');
+    const sound = window.PulpKit?.Sound;
+    mute.disabled = !sound;
+    mute.addEventListener('click', () => {
+      if (!sound) return;
+      const muted = mute.getAttribute('aria-pressed') !== 'true';
+      sound.on = !muted;
+      mute.setAttribute('aria-pressed', String(muted));
+    });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const data = new FormData(form);
+      output.textContent = 'Submitted citrus: ' + (data.get('citrus') || '(none)');
+    });
+    form.addEventListener('reset', () => {
+      output.textContent = 'Selection reset. Check the form value again to see it.';
+    });
+  </script>
+</body>
+</html>

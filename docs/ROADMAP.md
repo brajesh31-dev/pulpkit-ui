@@ -1,35 +1,41 @@
-# Engineering and release roadmap
+# PulpKit UI engineering and release roadmap
 
-Reference standard: CelRift-UI. Preserve the four PulpKit controls and all applicable license notices. A gate is closed only with evidence on an identified commit.
+This pass expands the original fruit-inspired control kit without replacing its tactile engine. Finish and verify this repository before starting another portfolio upgrade. Make one file change per commit; do not count a planned, generated-only, or demo-only control as a completed component.
 
-| Milestone | Acceptance gate |
+## Verified starting point
+
+- [v1.0.2](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.2) is the latest tagged release. It contains Chop toggle, Berry stepper, Burst pedestal, and Swatch matrix. Keep these names, behavior, and exports compatible.
+- Harvest Window is a fifth control on [the live mainline gallery](https://brajesh31-dev.github.io/pulpkit-ui/harvest/), not an addition to the v1.0.2 archives. The five control names describe the starting scope, not five newly published packages.
+- The initial audit found no open issues or pull requests on the audited mainline. Recheck both queues, Actions, and dependency/security findings at each relevant gate. See [release evidence](RELEASE-STATUS.md) for the historical verification.
+- [CelRift UI](https://github.com/brajesh31-dev/CelRift-UI) is a quality and delivery reference, not a replacement runtime. Public npm publishing belongs to the maintainer; this roadmap does not authorize npm account access or publication.
+
+## Finish gates in order
+
+| Gate | Evidence required before proceeding |
 | --- | --- |
-| 01 | Repository inventory and hygiene |
-| 02 | Full source, engine, demo, asset and tool audit |
-| 03 | Fix confirmed defects with regression tests |
-| 04 | Deterministic build, packaging, manifests and registry |
-| 05 | All four controls: interaction, accessibility, forms, fallback and performance |
-| 06 | Showcase, install examples and live preview |
-| 07 | API, community, AI and integration documentation |
-| 08 | CI, security, pinned dependencies and release gates |
-| 09 | Chromium, Firefox, WebKit, framework and package-consumer verification |
-| 10 | Stable version, licensing, checksummed artifacts and release notes |
-| 11 | Authorized npm publication and exact-version consumer test |
-| 12 | GitHub Packages publication and authenticated consumer test |
-| 13 | jsDelivr exact-version delivery |
-| 14 | UNPKG exact-version delivery |
-| 15 | esm.sh browser module import verification |
-| 16 | shadcn hosted item and actual installer verification |
-| 17 | GitHub Release tag and checksummed archives |
-| 18 | Stable Pages promotion and metadata |
-| 19 | Cross-channel consistency and regression acceptance |
-| 20 | Maintenance and dependency monitoring |
+| 1. Establish the baseline | Inventory live main, stable archives, five public contracts, package boundaries, existing docs and workflow coverage. Reconcile stale counts in docs. |
+| 2. Build the reusable component path | Keep the same authored engine, rendering fallback, and optional foley. Make source ownership obvious in component folders. Keep existing subpaths and deterministic generator outputs; verify any source move preserves consumers. |
+| 3. Finish the new control waves | Each new control has a different user job, an independently loadable entry, a demo, a documented contract, declarations where relevant, and repeatable browser tests. Finish each wave before starting another. |
+| 4. Finish repository quality work | Add relevant architecture, API, accessibility, design, performance, contributor, security, and troubleshooting docs from the portfolio checklist. Keep tests and workflows specific to this repo. Do not add fictitious infrastructure, notices, or duplicate workflows. |
+| 5. Verify and release | Exact final commit passes deterministic build, Chromium/Firefox/WebKit, keyboard/touch/fallback, pack/install, Pages, registry-file checks, issue/PR review and dependency checks. New GitHub tag and separate GitHub Packages are verified with immutable artifacts. No public npm publishing from this workstream. |
 
-## Verified baseline and open gates
+## Component map
 
-The [v1.0.0 workflow](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49187422093) verified release commit `bcc5f53c7ed70fa3323af7b35276e70101d0f473` against CI, three browser engines, distribution compatibility and live Pages content. [GitHub Releases](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.0) provides source and browser ZIPs, scoped and unscoped tarballs, the release kit and SHA-256 checksums. Its GitHub Packages job verified an authenticated install. Release evidence and unverified surfaces are recorded in [release status](RELEASE-STATUS.md).
+Target: **36 distinct controls** (five in the starting mainline and 31 candidates). Names below are working labels, not existing APIs. If a proposed control duplicates another in behavior, replace it with a useful missing pattern instead of counting a skin.
 
-- The current mainline contains a post-1.0.0 regression fix for canceled pointer gestures. The original release and its archives are not overwritten.
-- v1.0.0 public npm installation and npm-backed CDN checks are still open. Do not describe GitHub Packages or a downloaded tarball as public npm.
-- Live registry payload parity and isolated local shadcn installation passed; this is not the same as running an installer in a consumer against the live endpoint.
-- Reduced-motion behavior, assistive-technology verification and browser/framework interactions beyond the tested cases remain open. Do not infer them from a build or a smoke test.
+| Wave | New controls | Design and verification emphasis |
+| --- | --- | --- |
+| 1 · Selection | Peel Radio Rail, Citrus Segment Tabs, Orchard Combobox, Pectin Chip List, Zest Segmented Choice, Preserve Palette | Roving focus where appropriate; searchable/clearable selection, native change semantics, non-color cues. |
+| 2 · Numeric and forms | Press Gauge, Nectar Ratio Mixer, Rind Threshold Band, Press Volume Dial, Batch Quantity Field, Orchard Rating | Accessible value text, bounds, keyboard increment and reset. Interval and threshold must differ from an existing single-value control. |
+| 3 · State and feedback | Nectar Progress Column, Ferment Activity Signal, Press Status Lamp, Orchard Notification, Press Error Summary, Harvest Completion Meter | Indeterminate versus determinate behavior, polite status announcements, actionable field error links, and no motion needed to read state. |
+| 4 · Disclosure and navigation | Peel Disclosure, Orchard Accordion, Orchard Breadcrumb, Preserve Pager, Crate List Navigator, Season Menu Button | Focus retention, announced expansion, optional keyboard shortcuts only where appropriate, and support for long labels. |
+| 5 · Composition | Press Sort List, Batch Transfer List, Orchard Tag Editor, Crate Slot Picker, Cask Date Selector, Label Compare | Non-drag paths, meaningful cancel, keyboard selection parity, form reset, and isolated demos with realistic labels. |
+| 6 · Action | Jar Seal Split Action | Native action/menu semantics, hold-free keyboard activation, and focus return. |
+
+## The PulpKit boundary
+
+- Keep the fruit/ceramic/nectar vocabulary, bundled original assets, and existing WebGL2 code where tactile feedback adds meaning. For text-heavy controls, use normal DOM for focus, text and semantics; draw the decorative layer through the established fallback path. Do not introduce an unrelated engine or force every control into Canvas.
+- Treat position, velocity, lighting and optional Web Audio as feedback. The selected value, success state or error must still make sense without sound, without WebGL2, and with reduced motion.
+- Require pointer cancellation, disabled-state behavior, programmatic changes, form reset where relevant, mount/unmount, and isolated script registration. For splash effects, verify bounded work and no permanent animation loop after settling.
+- Keep standalone artifacts, typed package exports, classic-script loading, umbrella compatibility and one-control imports distinct. Test package contents and Pages install instructions instead of assuming a successful build proves those channels.
+- Record the independent package identity and release evidence for each control. GitHub-backed CDN verification does not establish public npm availability. Use [architecture](ARCHITECTURE.md), [testing](TESTING.md), [accessibility](ACCESSIBILITY.md), and [distribution](DISTRIBUTION.md) as the current reference points.

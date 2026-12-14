@@ -70,6 +70,11 @@
   .orchard-nectar { position: absolute; inset: 0; z-index: -1; pointer-events: none; mix-blend-mode: multiply; }
   .orchard-nectar canvas { display: block; width: 100% !important; height: 100% !important; }
   @media (prefers-reduced-motion:reduce),(forced-colors:active) { .orchard-nectar { display: none; } }
+  .pectin-still-life { position:relative; isolation:isolate; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:8px; margin-bottom:.55rem; border-radius:15px; background:radial-gradient(ellipse at 40% 0%,#fffdf7,#e7d8c7); box-shadow:inset 0 1px #fff,inset 0 -1px #986d5448; overflow:hidden; }
+  .pectin-still-life .preview-raised-fruit { justify-self:center; max-width:62px; }
+  .pectin-still-life .preview-raised-fruit img { opacity:.30; filter:saturate(.44); }
+  .pectin-still-life .preview-raised-fruit[data-selected] img { opacity:1; filter:drop-shadow(0 4px 3px #57382355); }
+  .piece[data-c=pectin-chips][data-preview-beat] .preview-raised-fruit:not([data-edited]) img { animation:none; }
   .note { margin: 40px auto 0; max-width: 680px; text-align: center; color: var(--mute); font-size: 13.5px; line-height: 1.5; }
   .note code { font: 12px ui-monospace, monospace; padding: 1px 5px; border-radius: 5px; background: var(--card); border: 1px solid var(--line); }
 </style>
@@ -102,6 +107,9 @@
 <script src="../matrix/matrix.js"></script>
 <script src="../citrus-tabs/citrus-tabs.js"></script>
 <script src="../orchard-combobox/orchard-combobox.js"></script>
+<script src="../pectin-chips/pectin-chips.js"></script>
+<script src="../zest-choice/zest-choice.js"></script>
+<script src="../preserve-palette/preserve-palette.js"></script>
 <script>
 // The gallery: every control live on one page, with its install line and a prompt that hands a coding agent the real file.
 const REPO = 'brajesh31-dev/pulpkit-ui';
@@ -216,6 +224,44 @@ for (const it of ITEMS) {
       ],
     },
   ];
+  function galleryContact(surface,fruitKey,relativeX,relativeY) {
+    const noop = () => {};
+    const kit = window.PulpKit;
+    const fruit = kit?.FRUITS?.[fruitKey];
+    if (!fruit || matchMedia('(forced-colors:active)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches || !kit.PulpKitLiquidEngine) return noop;
+    const layer = document.createElement('div');
+    layer.className = 'orchard-nectar';
+    layer.setAttribute('aria-hidden','true');
+    surface.prepend(layer);
+    const height = Math.max(100,Math.min(210,Math.round(410 * surface.clientHeight / Math.max(1,surface.clientWidth))));
+    let engine, frame, start, last;
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      engine?.glEngine?.dispose?.();
+      layer.remove();
+      engine = null;
+    };
+    try {
+      engine = new kit.PulpKitLiquidEngine(layer,{width:410,height,dpr:1});
+      const x = 410 * relativeX, y = height * relativeY;
+      engine.spawnContactKiss(x,y,46,fruit,.92);
+      engine.spawnContactKiss(x+13,y-7,24,fruit,.48);
+    } catch { stop(); return noop; }
+    const render = now => {
+      start ??= now;
+      const age = now - start;
+      if (!layer.isConnected || !engine || age >= 740 || matchMedia('(prefers-reduced-motion: reduce)').matches) { stop(); return; }
+      try {
+        engine.step(last == null ? 1/60 : Math.min((now-last)/1000,.034));
+        engine.beginRender(); engine.endRender();
+      } catch { stop(); return; }
+      last = now;
+      layer.style.opacity = String(.86 * (1-Math.max(0,age-360)/380));
+      frame = requestAnimationFrame(render);
+    };
+    frame=requestAnimationFrame(render);
+    return stop;
+  }
   const orchardPhotos = {orange:'bloodOrange',yuzu:'yuzu',kiwi:'kiwi',berry:'strawberry',fig:'fig',melon:'watermelon'};
   inlinePreviews.push({
     id:'orchard-combobox',name:'Orchard Combobox',tag:'pulpkit-orchard-combobox',
@@ -244,39 +290,116 @@ for (const it of ITEMS) {
       }
       function impact(){
         stop();
-        const fruit = window.PulpKit?.FRUITS?.[orchardPhotos[el.value]];
-        if (!fruit || matchMedia('(forced-colors:active)').matches || !window.PulpKit.PulpKitLiquidEngine) return;
-        const layer = document.createElement('div');
-        layer.className = 'orchard-nectar';
-        still.prepend(layer);
-        let engine, frame, start, last;
-        stop = () => {
-          cancelAnimationFrame(frame);
-          engine?.glEngine?.dispose?.();
-          layer.remove();
-          stop = () => {};
-        };
-        try {
-          engine = new PulpKit.PulpKitLiquidEngine(layer,{width:410,height:121,dpr:1});
-          engine.spawnContactKiss(323,79,46,fruit,.92);
-          engine.spawnContactKiss(348,71,26,fruit,.48);
-        } catch { stop(); return; }
-        const render = now => {
-          start ??= now;
-          const age = now - start;
-          if (!layer.isConnected || age >= 740 || matchMedia('(prefers-reduced-motion: reduce)').matches) { stop(); return; }
-          try {
-            engine.step(last == null ? 1/60 : Math.min((now-last)/1000,.034));
-            engine.beginRender(); engine.endRender();
-          } catch { stop(); return; }
-          last = now;
-          layer.style.opacity = String(.86 * (1-Math.max(0,age-360)/380));
-          frame = requestAnimationFrame(render);
-        };
-        frame = requestAnimationFrame(render);
+        stop = galleryContact(still,orchardPhotos[el.value],.79,.65);
       }
-      return {reflect,impact,stop:()=>stop(),
+      return {reflect,impact,stop:()=>stop(),isEmpty:()=>!el.value,
         example:'<pulpkit-orchard-combobox label="Choose a fruit" name="fruit"></pulpkit-orchard-combobox>'};
+    },
+  });
+  inlinePreviews.push({
+    id:'pectin-chips',name:'Pectin Chip List',tag:'pulpkit-pectin-chips',
+    desc:'Seat several fruit chips, or lift them back out of the batch.',label:'Select fruits for the batch',initial:'yuzu',
+    phases:['01 Ready','02 Focus','03 Seat or lift','04 Tray updated'],
+    mount(card,el,mount) {
+      const tray = document.createElement('div');
+      tray.className='pectin-still-life';
+      tray.setAttribute('aria-hidden','true');
+      const wells = new Map();
+      for (const option of el.options) {
+        const key=orchardPhotos[option.value];
+        const fruit=document.createElement('figure');
+        fruit.className='preview-raised-fruit';
+        for (const [layer,file] of [['fruit-rind',key+'-whole.webp'],['fruit-cut',key+'-cut.webp']]) {
+          const image=document.createElement('img');
+          image.className=layer;
+          image.src=new URL('../art/'+file,location.href).href;
+          image.alt='';
+          image.width=62; image.height=62; image.loading='lazy';
+          fruit.append(image);
+        }
+        wells.set(option.value,fruit);
+        tray.append(fruit);
+      }
+      mount.append(tray,el);
+      let stop=()=>{};
+      el.selected=['yuzu'];
+      return {
+        reflect(){
+          const selected=el.selected;
+          for (const [value,well] of wells) well.toggleAttribute('data-selected',selected.includes(value));
+          return selected.length+' of '+wells.size+' selected';
+        },
+        stop(){stop();stop=()=>{};for(const well of wells.values()) well.removeAttribute('data-edited');},
+        impact(event){
+          const id=event.detail.value;
+          const well=wells.get(id);
+          if(!well) return;
+          well.setAttribute('data-edited','');
+          if (!event.detail.checked) return;
+          const outer=tray.getBoundingClientRect(), box=well.getBoundingClientRect();
+          stop=galleryContact(tray,orchardPhotos[id],(box.x+box.width/2-outer.x)/outer.width,(box.y+box.height/2-outer.y)/outer.height);
+        },
+        reset(){el.selected=['yuzu'];},
+        example:'<pulpkit-pectin-chips label="Fruits for the batch" name="fruit" value="yuzu"></pulpkit-pectin-chips>',
+      };
+    },
+  });
+  inlinePreviews.push({
+    id:'zest-choice',name:'Zest Segmented Choice',tag:'pulpkit-zest-choice',
+    desc:'Glide the porcelain shuttle into one of three citrus settings.',label:'Set the rind intensity',initial:'bright',
+    phases:['01 Ready','02 Focus','03 Shuttle glide','04 Setting locked'],
+    mount(card,el,mount) {
+      const still=document.createElement('div');
+      still.className='orchard-still-life';
+      still.setAttribute('aria-hidden','true');
+      still.innerHTML='<div><h3></h3><p></p></div><figure class="preview-raised-fruit"><img class="fruit-rind" alt="" width="96" height="96"><img class="fruit-cut" alt="" width="96" height="96"></figure>';
+      const states={soft:['Soft','A quiet wash of kiwi-green zest.','kiwi'],bright:['Bright','The warm yuzu setting balances rind and pulp.','yuzu'],intense:['Intense','Blood orange brings the deepest rind oils.','bloodOrange']};
+      let stop=()=>{};
+      el.value='bright';
+      mount.append(still,el);
+      return {
+        reflect(){
+          const [label,desc,fruit]=states[el.value]||states.bright;
+          still.querySelector('h3').textContent=label;
+          still.querySelector('p').textContent=desc;
+          for (const [selector,kind] of [['.fruit-rind','whole'],['.fruit-cut','cut']]) {
+            still.querySelector(selector).src=new URL('../art/'+fruit+'-'+kind+'.webp',location.href).href;
+          }
+          return label+' setting';
+        },
+        stop(){stop();stop=()=>{};},
+        impact(){stop=galleryContact(still,states[el.value]?.[2],.80,.59);},
+        example:'<pulpkit-zest-choice name="zest" value="bright"></pulpkit-zest-choice>',
+      };
+    },
+  });
+  inlinePreviews.push({
+    id:'preserve-palette',name:'Preserve Palette',tag:'pulpkit-preserve-palette',
+    desc:'Preview a fruit recipe, then seal its three glaze ratios.',label:'Choose a preserve recipe',initial:'orchard',
+    event:'pulpkit-seal',phases:['01 Sealed','02 Browse','03 Glaze seal','04 Recipe committed'],
+    mount(card,el,mount) {
+      const still=document.createElement('div');
+      still.className='orchard-still-life';
+      still.setAttribute('aria-hidden','true');
+      still.innerHTML='<div><h3></h3><p></p></div><figure class="preview-raised-fruit"><img class="fruit-rind" alt="" width="96" height="96"><img class="fruit-cut" alt="" width="96" height="96"></figure>';
+      const fruits={orchard:'strawberry',citrus:'yuzu',garden:'kiwi'};
+      let stop=()=>{};
+      mount.append(still,el);
+      return {
+        reflect(){
+          const {label,amounts}=el.palette;
+          const fruit=fruits[el.value];
+          still.querySelector('h3').textContent=label;
+          still.querySelector('p').textContent=amounts.map(amount=>amount+'%').join(' / ');
+          for(const [selector,kind] of [['.fruit-rind','whole'],['.fruit-cut','cut']]) {
+            still.querySelector(selector).src=new URL('../art/'+fruit+'-'+kind+'.webp',location.href).href;
+          }
+          return label+' sealed';
+        },
+        stop(){stop();stop=()=>{};},
+        impact(){stop=galleryContact(still,fruits[el.value],.81,.62);},
+        example:'<pulpkit-preserve-palette name="recipe" value="orchard"></pulpkit-preserve-palette>',
+      };
     },
   });
   for (const control of inlinePreviews) {
@@ -331,13 +454,13 @@ for (const it of ITEMS) {
     const reflect = () => { output.textContent = custom ? custom.reflect() : (control.choices.find(choice => choice.id === el.value)?.title || control.choices[0].title) + ' open'; };
     setPhase(0); reflect();
     el.addEventListener('focusin', () => { if (!phaseTimer) setPhase(1); });
-    el.addEventListener('change', () => {
+    el.addEventListener(control.event || 'change', event => {
       reflect(); clearTimeout(phaseTimer); phaseTimer = null;
       custom?.stop();
-      if (custom && !el.value) { delete card.dataset.previewBeat; setPhase(0); return; }
+      if (custom?.isEmpty?.()) { delete card.dataset.previewBeat; setPhase(0); return; }
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setPhase(3); return; }
       setPhase(2);
-      custom?.impact();
+      custom?.impact(event);
       delete card.dataset.previewBeat;
       void card.offsetWidth;
       card.dataset.previewBeat = 'reveal';
@@ -346,7 +469,7 @@ for (const it of ITEMS) {
       }, 950);
     });
     card.querySelector('[data-reset]').addEventListener('click', () => {
-      clearTimeout(phaseTimer); phaseTimer = null; delete card.dataset.previewBeat; custom?.stop(); el.value = control.initial; setPhase(0); reflect();
+      clearTimeout(phaseTimer); phaseTimer = null; delete card.dataset.previewBeat; custom?.stop(); if (custom?.reset) custom.reset(); else el.value = control.initial; setPhase(0); reflect();
     });
     const url = fileUrl(control.id);
     const example = custom?.example ?? `<${control.tag} label="${control.label}" active="${control.initial}">`

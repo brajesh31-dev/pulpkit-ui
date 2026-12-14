@@ -25,7 +25,7 @@ When shared foley is wanted, load that revision’s `core.js` before the compone
 <pulpkit-toggle label="Ambient mode" name="ambient"></pulpkit-toggle>
 ~~~
 
-The release workflow byte-compared all four jsDelivr files with the tagged checkout. For a stricter network policy, vendor the browser ZIP and verify SHA256SUMS before use. Keep the embedded MIT notice.
+The original control files were preserved in v1.1.0. The five new components were byte-compared against the tagged source on jsDelivr. For a stricter network policy, vendor the corresponding files from the versioned archive and verify SHA256SUMS before use. Keep the embedded MIT notice.
 
 ### Local tarball
 

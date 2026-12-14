@@ -31,6 +31,10 @@
     "./harvest": {
       "types": "./harvest/harvest.d.ts",
       "default": "./harvest/harvest.js"
+    },
+    "./peel-radio": {
+      "types": "./peel-radio/peel-radio.d.ts",
+      "default": "./peel-radio/peel-radio.js"
     }
   },
   "files": [
@@ -61,7 +65,10 @@
     "docs/DISTRIBUTION.md",
     "harvest/harvest.js",
     "harvest/harvest.d.ts",
-    "harvest/README.md"
+    "harvest/README.md",
+    "peel-radio/peel-radio.js",
+    "peel-radio/peel-radio.d.ts",
+    "peel-radio/README.md"
   ],
   "sideEffects": true,
   "scripts": {

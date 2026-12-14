@@ -1,0 +1,34 @@
+{
+  "name": "@brajesh31-dev/pulpkit-ui-orchard-combobox",
+  "version": "1.0.0",
+  "description": "Form-associated fruit combobox with accessible filtering, keyboard selection and PulpKit foley.",
+  "type": "module",
+  "main": "./orchard-combobox.js",
+  "types": "./orchard-combobox.d.ts",
+  "exports": {
+    ".": {
+      "types": "./orchard-combobox.d.ts",
+      "default": "./orchard-combobox.js"
+    }
+  },
+  "sideEffects": true,
+  "files": [
+    "orchard-combobox.js",
+    "orchard-combobox.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "author": "Brajesh Kumar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/pulpkit-ui.git",
+    "directory": "orchard-combobox"
+  },
+  "keywords": [
+    "web-components",
+    "combobox",
+    "pulpkit-ui",
+    "accessibility"
+  ]
+}

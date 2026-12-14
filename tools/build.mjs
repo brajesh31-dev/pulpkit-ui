@@ -1,6 +1,6 @@
 // Put each component file together from its parts, so each file works on its own.
-//   <id>/<id>.js = header + core.js + the WebP fruit sprites it draws + src/elements/<id>.js
-//   node tools/build.mjs          (run after editing core.js, art/, src/elements/ or tools/spec.mjs)
+//   <id>/<id>.js = header + core.js + selected WebP sprites + authored element source
+//   node tools/build.mjs          (run after editing core.js, art/, an element source or tools/spec.mjs)
 //   node tools/build.mjs --check  (exits 1 if anything is out of date, and changes nothing)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -9,6 +9,16 @@ import { SPEC, FRUITS_BY_CONTROL } from './spec.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(root, f), 'utf8').trim();
+const readElement = (id) => {
+  const local = `${id}/element.js`;
+  try {
+    return read(local);
+  } catch (error) {
+    // Only an absent input falls back. A broken local source should fail visibly.
+    if (error.code !== 'ENOENT') throw error;
+    return read(`src/elements/${id}.js`);
+  }
+};
 const b64 = (f) => readFileSync(join(root, f)).toString('base64');
 const check = process.argv.includes('--check');
 
@@ -63,6 +73,7 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
       ? `PK.addFruits({\n${fruits.map((k) => `  ${k}: {\n    whole: 'data:image/webp;base64,${b64(`art/${k}-whole.webp`)}',\n    cut: 'data:image/webp;base64,${b64(`art/${k}-cut.webp`)}',\n  },`).join('\n')}\n});\n`
       : '';
 
+    // Retain the legacy source marker so moving the input does not change bundle bytes.
     put(`${c.id}/${c.id}.js`, `${head}
 // >>> PulpKit UI core (core.js; edit that, not this)
 ${core}
@@ -74,7 +85,7 @@ ${TAKE}
 ${artBlock}// <<< fruit art
 if (customElements.get('${c.tag}')) return;
 // >>> element (src/elements/${c.id}.js)
-${read(`src/elements/${c.id}.js`)}
+${readElement(c.id)}
 // <<< element
 })();
 `);

@@ -93,6 +93,30 @@ with sync_playwright() as pw:
         }""")
         assert cancelled == {"retained":{"toggle":False,"stepper":0,"matrix":"fig","button":True,"events":[]},
                              "committed":True,"holdCancelled":True}, cancelled
+        harvest = browser.new_page(viewport={"width": 390, "height": 800}, has_touch=True, reduced_motion="reduce")
+        harvest.on("pageerror", lambda exc: errors.append(str(exc)))
+        response = harvest.goto(base + "harvest/", wait_until="load")
+        assert response and response.ok
+        start = harvest.get_by_role("slider", name="Ripeness range: Start")
+        end = harvest.get_by_role("slider", name="Ripeness range: End")
+        start.press("ArrowRight")
+        assert harvest.evaluate("document.querySelector('pulpkit-harvest').value") == [26,75]
+        bounds = end.bounding_box()
+        harvest.touchscreen.tap(bounds["x"] + bounds["width"] * .88, bounds["y"] + bounds["height"]/2)
+        values = harvest.evaluate("document.querySelector('pulpkit-harvest').value")
+        assert values[0] == 26 and values[1] > 75, values
+        result = harvest.evaluate("""() => {
+          const f = document.querySelector('form'), el = f.firstElementChild;
+          const payload = new FormData(f).get('ripeness');
+          el.setAttribute('disabled','');
+          const disabled = !new FormData(f).has('ripeness');
+          el.removeAttribute('disabled');
+          f.reset();
+          return {payload, disabled, reset:el.value, runtime:typeof PulpKit,
+            animation:getComputedStyle(el.shadowRoot.querySelector('output')).transitionDuration};
+        }""")
+        assert result == {"payload":",".join(map(str,values)),"disabled":True,"reset":[25,75],"runtime":"undefined","animation":"0s"}, result
+        harvest.close()
         assert not errors, errors
         print(engine, "nine gallery/demo/embed routes, component API and form smoke tests passed")
     finally:

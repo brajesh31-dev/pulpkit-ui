@@ -37,6 +37,9 @@ SOFTWARE.
 .segment::before{content:"";position:absolute;inset:2px;background:repeating-conic-gradient(from 39deg at 50% 0%,#ffffb599 0 13deg,transparent 19deg 41deg),radial-gradient(ellipse at top,#ffdf8e,#e98131 74%);border-radius:.1rem .15rem .48rem .53rem;box-shadow:inset 0 0 .2rem #86432588}
 .pane{position:relative;isolation:isolate;min-inline-size:0;padding:clamp(.72rem,3vw,1.4rem);border:1px solid #c49c81;border-radius:.85rem;background:#fff8ec;overflow:hidden}
 .pane[hidden]{display:none}
+.nectar-surface{position:absolute;inset:0;z-index:-1;pointer-events:none;mix-blend-mode:multiply;opacity:.86;overflow:hidden}
+.nectar-surface canvas{width:100%!important;height:100%!important;display:block}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){.nectar-surface{display:none}}
 .pane::before,.pane::after{content:"";position:absolute;pointer-events:none;z-index:-1;inset:0;opacity:0;transform-origin:20% 0}
 .pane::before{background:radial-gradient(ellipse at 12% 1%,#f8b565ad,transparent 47%),linear-gradient(106deg,#e98e431f,transparent 58%)}
 .pane::after{width:77%;height:84%;background:linear-gradient(108deg,transparent 15%,#fffbeacc 41%,#fff4bf99 66%,transparent 84%)}
@@ -63,6 +66,24 @@ SOFTWARE.
     return node;
   };
 
+  const fruitByPanel = { rind:'yuzu', press:'bloodOrange', finish:'kiwi' };
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const forcedColors = window.matchMedia('(forced-colors: active)');
+  let activeNectar = null;
+
+  function playFoley(cue, pan) {
+    const sound = window.PulpKit?.Sound;
+    if (!sound || sound.on === false) return;
+    try {
+      if (cue === 'cut') {
+        sound.unlock?.();
+        sound.playSliceAir?.(.42,pan);
+        sound.playMacroChop?.(pan,false,.37,.42);
+      } else if (cue === 'contact') sound.playWetKiss?.(pan,.38);
+      else sound.playCeramicSettle?.(pan);
+    } catch { /* Optional audio must not interrupt selection. */ }
+  }
+
   class CitrusSegmentTabs extends HTMLElement {
     static observedAttributes = ['active', 'label'];
     #root;
@@ -73,6 +94,7 @@ SOFTWARE.
     #requested = null;
     #observer;
     #initialized = false;
+    #stopNectar = null;
 
     constructor() {
       super();
@@ -104,7 +126,10 @@ SOFTWARE.
       this.#observer.observe(this,{ childList:true,subtree:true,attributes:true,attributeFilter:['data-tab','data-label','data-disabled'] });
     }
 
-    disconnectedCallback() { this.#observer.disconnect(); }
+    disconnectedCallback() {
+      this.#observer.disconnect();
+      this.#stopNectar?.();
+    }
     attributeChangedCallback(name,oldValue,value) {
       if (name === 'label') this.#nav.setAttribute('aria-label',value?.trim() || 'Citrus sections');
       if (name === 'active' && oldValue !== value) {
@@ -199,12 +224,77 @@ SOFTWARE.
       this.#focus(enabled[next]);
     }
 
+    #reveal(entry, direction) {
+      const pan = direction * .23;
+      playFoley('cut',pan);
+      const kit = window.PulpKit;
+      const fruit = kit?.FRUITS?.[Object.hasOwn(fruitByPanel,entry.key) ? fruitByPanel[entry.key] : 'yuzu'];
+      if (!fruit || !kit.PulpKitLiquidEngine || reducedMotion.matches || forcedColors.matches) {
+        playFoley('settle',pan);
+        return;
+      }
+
+      // Reuse the same renderer as the pedestal, only during this transition.
+      activeNectar?.();
+      const panel = entry.panel;
+      const surface = make('div','nectar-surface');
+      surface.setAttribute('aria-hidden','true');
+      panel.prepend(surface);
+      let frame = 0, engine, start, last, contact = false, settled = false;
+      const stop = () => {
+        cancelAnimationFrame(frame);
+        try { engine?.glEngine?.dispose?.(); } finally {
+          surface.remove();
+          if (activeNectar === stop) activeNectar = null;
+          if (this.#stopNectar === stop) this.#stopNectar = null;
+        }
+      };
+      activeNectar = stop;
+      this.#stopNectar = stop;
+      const width = 440;
+      const height = Math.max(105,Math.min(230,Math.round(width * panel.clientHeight / Math.max(1,panel.clientWidth))));
+      // Keep the impact near the decorative art, away from the panel copy.
+      const x = getComputedStyle(this).direction === 'rtl' ? width * .20 : width * .80;
+      const y = height * .43;
+      const render = now => {
+        if (!surface.isConnected || reducedMotion.matches || forcedColors.matches) { stop(); return; }
+        start ??= now;
+        const age = now - start;
+        if (age >= 950) { stop(); return; }
+        if (!contact && age >= 137) {
+          contact = true;
+          engine.spawnContactKiss(x + direction * 15,y + 17,25,fruit,.52);
+          playFoley('contact',pan);
+        }
+        if (!settled && age >= 340) { settled = true; playFoley('settle',pan); }
+        try {
+          engine.step(last == null ? 1/60 : Math.min((now - last)/1000,.032));
+          engine.beginRender();
+          engine.endRender();
+        } catch { stop(); return; }
+        last = now;
+        surface.style.opacity = String(.86 * (1 - Math.max(0,age - 570)/380));
+        frame = requestAnimationFrame(render);
+      };
+      try {
+        engine = new kit.PulpKitLiquidEngine(surface,{width,height,dpr:1});
+        engine.triggerMacroChop(x,y,direction,-.18,fruit,{
+          speed:855,scale:.64,noSlowMo:true,shake:.10,flashLen:89,
+        });
+        frame = requestAnimationFrame(render);
+      } catch {
+        stop(); // CSS reveal remains usable on machines without WebGL2.
+        playFoley('settle',pan);
+      }
+    }
+
     #apply(key, user) {
+      this.#stopNectar?.();
       const old = this.#selected;
       const from = this.#entries.findIndex(entry => entry.key === old);
       const to = this.#entries.findIndex(entry => entry.key === key);
       this.#selected = key;
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reduce = reducedMotion.matches;
       for (const entry of this.#entries) {
         const selected = entry.key === key;
         entry.tab.tabIndex = selected ? 0 : -1;
@@ -218,10 +308,8 @@ SOFTWARE.
         }
       }
       if (!user || old === key) return;
-      const sound = window.PulpKit?.Sound;
-      if (sound && sound.on !== false) {
-        try { sound.unlock?.(); sound.playCeramicSettle?.(); } catch { /* Effects are optional. */ }
-      }
+      const rtl = getComputedStyle(this).direction === 'rtl';
+      this.#reveal(this.#entries[to], (to >= from ? 1 : -1) * (rtl ? -1 : 1));
       this.dispatchEvent(new CustomEvent('change',{
         detail:{value:key,previousValue:old},bubbles:true,composed:true,
       }));

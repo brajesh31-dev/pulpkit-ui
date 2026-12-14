@@ -229,7 +229,7 @@ SOFTWARE.
       playFoley('cut',pan);
       const kit = window.PulpKit;
       const fruit = kit?.FRUITS?.[Object.hasOwn(fruitByPanel,entry.key) ? fruitByPanel[entry.key] : 'yuzu'];
-      if (!fruit || !kit.PulpKitLiquidEngine || reducedMotion.matches || forcedColors.matches) {
+      if (this.hasAttribute('data-gallery-lightweight') || !fruit || !kit.PulpKitLiquidEngine || reducedMotion.matches || forcedColors.matches) {
         playFoley('settle',pan);
         return;
       }

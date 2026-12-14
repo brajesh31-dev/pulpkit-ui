@@ -1,6 +1,6 @@
 # PulpKit verification record
 
-This record separates the deployed gallery from a new versioned release. **The release is not signed off until the gates below are checked on the final candidate.**
+**Closed for the v1.1.0 umbrella release.** The [published tag](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.1.0) points to `81aac0279e677eae78025d4ea72480583e3c5fb9`. Public npm remains maintainer-owned and was not part of this release.
 
 | Gate | Verified evidence or status |
 | --- | --- |
@@ -13,8 +13,8 @@ This record separates the deployed gallery from a new versioned release. **The r
 | Secret scanning | Gitleaks v8.30.1, verified against the official archive digest, found no leaks in the 121 commits scanned at the prep checkpoint or in the staged documentation. Repeat on the final candidate and check GitHub's native alerts where available. |
 | Security / malware | On the maintainer dashboard, Dependabot vulnerabilities, Code scanning for main, Secret scanning and Malware each showed zero open findings. Malware alerts were enabled before reading their queue. The prior ClamAV run examined 188 files with fresh signatures and found zero infected files. Repeat CodeQL, repository audit, Gitleaks and ClamAV on the final candidate. |
 | Repository cleanup | The open issue and PR lists were empty at the cleanup checkpoint, including Dependabot. The Harvest branch was zero commits ahead and attached to merged PR #3; after removing it the branch list showed only `main`. Recheck all three conditions before release. |
-| Versioned release | Pending. Verify an exact tag, archive hashes, GitHub Release and GitHub Packages individually. Public npm remains maintainer-owned. |
+| Versioned release | [v1.1.0](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.1.0) released through the [verified release workflow](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49378268328). All eight downloaded archives matched SHA256SUMS. The [GitHub Packages workflow](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49378558203) verified `@brajesh31-dev/pulpkit-ui@1.1.0`. No individual GitHub Packages were published; the retry was [canceled](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49378914253) before publication. |
 
-## Handoff
+## Exact release evidence
 
-Record the final commit SHA, workflow URLs and outcomes, release tag, downloadable checksum verification, and each confirmed registry version. Do not turn a pending or inaccessible check into a pass. If signatures cannot be refreshed, record the malware scan as unavailable and leave the release gate open.
+All seven required workflows passed on the tagged commit: [CI](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49377124471), [browser matrix](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49377124411), [Pages](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49377124386), [distribution and shadcn installs](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49377125087), [CodeQL](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49377124410), [repository and dependency audit](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49377124513), and [secret and malware scanning](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49377124467). All five GitHub-backed jsDelivr scripts byte-matched the tag. The original four control directories were not changed by this work.

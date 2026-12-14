@@ -6,3 +6,8 @@ dist/
 *.tgz
 .venv/
 __pycache__/
+# Local test and registry artifacts
+gallery-dist/
+test-results/
+playwright-report/
+.pytest_cache/

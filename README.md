@@ -1,14 +1,36 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.svg" />
+  <img src="docs/assets/hero-light.svg" width="100%" alt="PulpKit UI — fruit-inspired web components by Brajesh Kumar" />
+</picture>
+
+[![Release](https://img.shields.io/github/v/release/brajesh31-dev/pulpkit-ui?style=flat-square&color=bd633d)](https://github.com/brajesh31-dev/pulpkit-ui/releases) [![CI](https://github.com/brajesh31-dev/pulpkit-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/brajesh31-dev/pulpkit-ui/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/brajesh31-dev/pulpkit-ui?style=flat-square)](LICENSE) [![Cross-browser](https://github.com/brajesh31-dev/pulpkit-ui/actions/workflows/cross-browser.yml/badge.svg)](https://github.com/brajesh31-dev/pulpkit-ui/actions/workflows/cross-browser.yml)
+
+**A tactile, fruit-inspired UI library for the open web.**
+
+[Live gallery](https://brajesh31-dev.github.io/pulpkit-ui/) · [Quick start](#quick-start) · [Documentation](docs/) · [Releases](https://github.com/brajesh31-dev/pulpkit-ui/releases) · [GitHub Packages](https://github.com/users/brajesh31-dev/packages/npm/package/pulpkit-ui)
+
+</div>
+
 # PulpKit UI
 
-By [Brajesh Kumar](https://github.com/brajesh31-dev) · [License](LICENSE)
+Created and maintained by [Brajesh Kumar](https://github.com/brajesh31-dev). Four independent browser-native custom elements combine porcelain-inspired surfaces, fruit sprites, physical gestures, GPU nectar and synthesized audio. No runtime framework or third-party runtime dependency is required.
 
-Four ordinary UI controls built from macro-photographed fruit resting on matte alabaster porcelain. The toggle is a pill cradling Blood Orange, Yuzu, Kiwi and Watermelon that you cleave to flip. The stepper is a recessed rail of five crimson strawberries you sweep across in a single stroke. The confirm button is a circular pedestal holding a Black Mission Fig that compresses under hydraulic tension until it bursts in 360 degrees. The swatch matrix is a 3×2 porcelain tray uniting all six fruits whose translucent nectar pigments mix on the GPU.
+![All four PulpKit controls](gallery/title.jpg)
 
-Each control is a single file that defines a custom element, with the WebGL2 viscous nectar engine, synthesized Web Audio foley and photographed WebP fruit sprites inside it, so there is nothing else to fetch. Under each stage is a real accessible control (`switch`, `slider`, `button`, `group`) that works with a keyboard and a `<form>`. No dependencies or build step required.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/navigation-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/navigation-light.svg" />
+  <img src="docs/assets/navigation-light.svg" width="100%" alt="Explore, install, build and release" />
+</picture>
 
-![The gallery: all four porcelain fruit controls](gallery/title.jpg)
+## Contents
 
-## The four
+[Components](#component-collection) · [Physics](#design-and-physics) · [Installation](#quick-start) · [Distribution](#distribution-matrix) · [API](#component-api) · [Architecture](#architecture) · [Accessibility](#accessibility-and-compatibility) · [Documentation](#documentation-hub) · [Development](#development-and-verification) · [Security](#security-and-maintenance) · [Author](#author-and-license)
+
+## Component collection
 
 | | element | what it does |
 |---|---|---|
@@ -17,7 +39,7 @@ Each control is a single file that defines a custom element, with the WebGL2 vis
 | [Burst pedestal](button/) | `<pulpkit-button>` | A Black Mission Fig confirm pedestal. Press and hold for 0.66 seconds as the wine-plum rim fills 360° until it bursts and lights `✓`, or slash across it. |
 | [Swatch matrix](matrix/) | `<pulpkit-matrix>` | A 3×2 multi-select palette of all six fruits. Sweep across any combination to blend translucent nectar pigments on the porcelain; tap any cleaved well to deselect it. |
 
-## The look & physics
+## Design and physics
 
 Each piece sits on a warm matte-alabaster porcelain stage (`#F1EAE0`) lit from the upper left. The whole and cross-section fruits are macro photographs cut cleanly onto transparency; when cleaved, the two halves render as true off-center 3D spherical caps split along your exact swipe chord and angle, separating with mass-proportional velocity and spin.
 
@@ -27,87 +49,122 @@ The juice is simulated and shaded on the GPU in WebGL2 (`PulpKitFluidGL`): Beer-
 - **Upward swipes** launch only the swiped fruit cleanly upward into upper-frame hang-time — keep your finger down across multiple floating halves and recursively dice them into quarters and eighths for **Double, Triple, Quad, Penta and Hexa COMBO!** scores.
 - **Synthesized foley** plays through Web Audio after your first gesture: razor-air whisper, fibrous rind snap, wet viscous splash, ceramic settle clicks and ascending combo harmonics.
 
-## Try them
 
-GitHub Pages: https://brajesh31-dev.github.io/pulpkit-ui/
+## Quick start
 
-Or run it yourself:
+Load a version-pinned standalone script in an HTML page. Use an HTTP server, not a file URL, for local testing.
 
-```sh
-python3 -m http.server 8000     # from this folder
-# open http://localhost:8000/
-```
-
-That opens the gallery with all four controls live.
-
-## Use one
-
-Each is a single file that defines a custom element. Install it with the shadcn CLI, which puts the file in `public/pulpkit-ui/`:
-
-```sh
-npx shadcn add brajesh31-dev/pulpkit-ui/toggle
-npx shadcn add brajesh31-dev/pulpkit-ui/stepper
-npx shadcn add brajesh31-dev/pulpkit-ui/button
-npx shadcn add brajesh31-dev/pulpkit-ui/matrix
-```
-
-Or copy the file into your project by hand. Then load it with a plain script tag and use its element:
-
-```html
-<script src="toggle.js"></script>
+~~~html
+<script src="https://cdn.jsdelivr.net/gh/brajesh31-dev/pulpkit-ui@v1.0.0/toggle/toggle.js"></script>
 <pulpkit-toggle label="Ambient mode" name="ambient"></pulpkit-toggle>
+~~~
 
-<script src="stepper.js"></script>
-<pulpkit-stepper value="2" label="Intensity" name="intensity"></pulpkit-stepper>
+For a local package, download the [v1.0.0 tarball](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.0), then run `npm install ./pulpkit-ui-1.0.0.tgz`. In a browser-only entry point use `import 'pulpkit-ui/toggle'` or `import 'pulpkit-ui'` for all four components. SSR applications must defer runtime imports to the client.
 
-<script src="button.js"></script>
-<pulpkit-button label="Confirm publish"></pulpkit-button>
+### GitHub Packages
 
-<script src="matrix.js"></script>
-<pulpkit-matrix name="palette" value="bloodOrange,kiwi"></pulpkit-matrix>
-```
+Configure the scoped registry in your project's `.npmrc`:
 
-Each folder's README lists every attribute, property, method and event. `<pulpkit-toggle>`, `<pulpkit-stepper>` and `<pulpkit-matrix>` are form-associated custom elements and submit their values inside `<form>`.
+~~~ini
+@brajesh31-dev:registry=https://npm.pkg.github.com/
+~~~
 
-- **Size.** Give the element any CSS `width` and its 16:9 height follows automatically. Pointer math maps back into logical coordinates, so CSS `zoom` and transforms work cleanly.
-- **Sound.** Plays after the first user gesture. `PulpKit.Sound.on = false` silences every control on the page.
-- **How the files share.** Each file carries the shared core (`core.js`) and only the WebP fruit sprites that control draws (roughly 210 to 630 KB). The first file loaded sets `window.PulpKit` and every subsequent file reuses the same clock and audio engine.
+Authenticate using a GitHub-authorized package-reading credential in your local environment; never commit a token. Then install:
 
-For coding agents, [llms.txt](llms.txt) lists every file and API. In the gallery each control has a one-click install line and a **Copy a prompt** button.
+~~~sh
+npm install @brajesh31-dev/pulpkit-ui@1.0.0
+~~~
 
-## Make your own
+Import `@brajesh31-dev/pulpkit-ui/toggle` on the client. See [installation](docs/INSTALLATION.md) for alternatives and package manager commands.
 
-[`skills/pulpkit-ui/`](skills/pulpkit-ui/) packages the workflow as a skill for a coding agent:
+### shadcn registry
 
-```sh
-npx skills add brajesh31-dev/pulpkit-ui
-```
+~~~sh
+npx shadcn@4.24.1 add https://brajesh31-dev.github.io/pulpkit-ui/r/toggle.json
+~~~
 
-It includes `SKILL.md` (the core API, swipe physics rules and verification checklist), `core.js`, `starter.html` (a minimal working porcelain control built on the core) and `look.mjs` (which pauses the shared clock and saves frames side by side). How the set went from concept studies to these four controls is in [making-of/](making-of/).
+Replace toggle with stepper, button or matrix. The CLI installs the script and MIT license under `public/pulpkit-ui/`. Serve that directory from your application.
 
-## Working on this repo
+## Distribution matrix
 
-The standalone control files in `toggle/`, `stepper/`, `button/` and `matrix/` are built from source; edit the source parts and rebuild.
+| Channel | Status | Location |
+|---|---|---|
+| GitHub Pages | Live development gallery | [Open](https://brajesh31-dev.github.io/pulpkit-ui/) |
+| GitHub Release | v1.0.0 | [Archives and checksums](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.0) |
+| GitHub Packages | Authenticated install verified | [Scoped package](https://github.com/users/brajesh31-dev/packages/npm/package/pulpkit-ui) |
+| jsDelivr GitHub CDN | All four v1.0.0 scripts byte-verified | [Delivery guide](docs/DISTRIBUTION.md) |
+| shadcn | Four CLI installs tested | [Registry](docs/REGISTRY.md) |
+| npm / pnpm / Yarn / Bun | Local tarball tested | [Install guide](docs/INSTALLATION.md) |
+| npmjs.com | First publication pending | [Release status](docs/RELEASE-STATUS.md) |
+| UNPKG / esm.sh | Pending npm publication | [Distribution](docs/DISTRIBUTION.md) |
 
-- `core.js` holds the WebGL2 nectar engine, 3D fruit physics, Web Audio foley, shared clock and `FruitElement` base class.
-- `src/elements/<id>.js` holds each control, and `art/` holds the 384×384 WebP fruit sprites.
-- `tools/spec.mjs` describes all four controls once. `node tools/build.mjs` stamps each `<id>/<id>.js` and `skills/pulpkit-ui/core.js`; `node tools/docs.mjs` generates every folder's `README.md` and `index.html`, `registry.json` and `llms.txt`. Both take `--check`.
-- `node tools/test.mjs [URL]` drives every control in the gallery with real touch, pointer and keyboard events at 390 px phone width and checks `FormData`, scaling, sideways scroll and console errors.
-- `node tools/shot.mjs URL OUT W H SCALE` takes a clean screenshot (`gallery/title.jpg`).
+## Component API
 
-## Limits
+| Element | Native semantics | Main interaction | API and demo |
+|---|---|---|---|
+| `pulpkit-toggle` | Switch | Swipe, click, keyboard | [API](toggle/README.md) · [Demo](https://brajesh31-dev.github.io/pulpkit-ui/toggle/) |
+| `pulpkit-stepper` | Slider | Sweep, arrows | [API](stepper/README.md) · [Demo](https://brajesh31-dev.github.io/pulpkit-ui/stepper/) |
+| `pulpkit-button` | Button | Hold, slash, keyboard | [API](button/README.md) · [Demo](https://brajesh31-dev.github.io/pulpkit-ui/button/) |
+| `pulpkit-matrix` | Group | Sweep, multi-select | [API](matrix/README.md) · [Demo](https://brajesh31-dev.github.io/pulpkit-ui/matrix/) |
 
-- **WebGL2 for the viscous nectar shader.** Without WebGL2, every control still works and draws its porcelain hardware and 3D split fruits through a 2D canvas fallback without the GPU nectar layer.
-- **One canvas per element.** Each element creates its own WebGL2 context, and browsers keep around sixteen alive at once, so use these for hero controls rather than long repeated lists.
-- **Touch swipes capture inside the stage.** Because upward swipes launch fruit for mid-air combos, the canvas uses `touch-action: none`; leave padding around the control on phone layouts so visitors can scroll past it.
-- **Drawn for a warm light page.** The alabaster porcelain and soft shadows assume a light background (`#F1EAE0` or similar paper tone).
-- **Single-file payload.** Photographed WebP fruit sprites make each file 210 to 630 KB; load only the controls you need.
-- **Checked in headless Chromium** with real mouse, touch and keyboard events at 390 px width. Not yet tried in Safari or Firefox, on a real phone, or with a screen reader.
+Toggle, stepper and matrix participate in forms. Use the component references for exact attributes, events and properties. Set `PulpKit.Sound.on = false` after a component loads to mute the shared audio system.
 
-## Release and installation status
+## Architecture
 
-The GitHub Pages site is a development preview. The repository now has a private `1.0.0` npm candidate, typed browser entry points, CI and hosted registry generation. No public npm publication is claimed. See [installation](docs/INSTALLATION.md), [compatibility](docs/COMPATIBILITY.md), [release status](docs/RELEASE-STATUS.md) and the [engineering roadmap](docs/ROADMAP.md).
+~~~text
+src/elements/    Component-specific input and behavior
+core.js          Shared rendering, physics, clock, audio
+art/             Transparent fruit sprites
+ tools/          Deterministic build, registry, tests and release
+ toggle/         Standalone switch + API + demo
+ stepper/        Standalone slider + API + demo
+ button/         Standalone confirmation control + API + demo
+ matrix/         Standalone palette + API + demo
+ gallery/        Interactive collection
+ docs/           Engineering and integration documentation
+ skills/         Agent workflow, starter and core
+~~~
 
-## License
+Source changes flow through the generator into self-contained browser bundles. All components share the first loaded `window.PulpKit` engine. See [architecture](docs/ARCHITECTURE.md) and [making-of](making-of/).
 
-See [LICENSE](LICENSE) for redistribution terms. The macro fruit sprites and concept studies in `making-of/` were generated specifically for this project.
+## Accessibility and compatibility
+
+Keyboard interactions, form reset, disabled fieldsets and pre-mount values have automated coverage. Chromium, Firefox and WebKit smoke tests passed for v1.0.0. WebGL2 provides richer nectar optics; the 2D fallback preserves controls when the GPU path is unavailable. Screen-reader compatibility, real-device Safari, reduced-motion parity and formal WCAG conformance are not certified. Provide native alternatives where interaction or motion creates barriers. See [accessibility](docs/ACCESSIBILITY.md), [compatibility](docs/COMPATIBILITY.md) and [limitations](docs/LIMITATIONS.md).
+
+## Documentation hub
+
+| Start here | Build and integrate | Maintain and release |
+|---|---|---|
+| [Documentation index](docs/README.md) | [Integration](docs/INTEGRATION.md) | [Security policy](SECURITY.md) |
+| [Installation](docs/INSTALLATION.md) | [Architecture](docs/ARCHITECTURE.md) | [Contributing](CONTRIBUTING.md) |
+| [Examples](docs/EXAMPLES.md) | [Performance](docs/PERFORMANCE.md) | [Testing](docs/TESTING.md) |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | [API overview](docs/API.md) | [Release process](docs/RELEASE-PROCESS.md) |
+| [FAQ](docs/FAQ.md) | [Registry](docs/REGISTRY.md) | [Roadmap](docs/ROADMAP.md) |
+| [Agent guide](llms.txt) | [Distribution](docs/DISTRIBUTION.md) | [Release status](docs/RELEASE-STATUS.md) |
+
+## Development and verification
+
+~~~sh
+git clone https://github.com/brajesh31-dev/pulpkit-ui.git
+cd pulpkit-ui
+npm run build
+npm test
+npm run check:package
+python3 -m http.server 8000
+~~~
+
+Edit `core.js`, `src/elements/` and `tools/spec.mjs`, not generated bundles or generated API docs. See [developer guide](docs/DEVELOPMENT.md) for the browser and distribution checks. The [Actions dashboard](https://github.com/brajesh31-dev/pulpkit-ui/actions) is the source of current check status.
+
+## Coding agents
+
+Use [llms.txt](llms.txt) and [the included skill](skills/pulpkit-ui/SKILL.md) for API and implementation context. The skill includes a starter HTML file and rendering inspection tooling. Review any agent-generated changes using the same test gates as human contributions.
+
+## Security and maintenance
+
+Report vulnerabilities through the [security policy](SECURITY.md). See [security engineering](docs/SECURITY-ENGINEERING.md), [support](SUPPORT.md), [code of conduct](CODE_OF_CONDUCT.md), [changelog](CHANGELOG.md) and [governance](GOVERNANCE.md). A passing scan is evidence for that scope, not proof of zero vulnerabilities.
+
+## Author and license
+
+**Brajesh Kumar** · [Portfolio](https://brajesh31.com) · [GitHub](https://github.com/brajesh31-dev) · [LinkedIn](https://www.linkedin.com/in/brajesh31/) · [Citation](CITATION.cff)
+
+Copyright (c) 2026 Brajesh Kumar. Distributed under the [MIT License](LICENSE); retain the license notice when redistributing.

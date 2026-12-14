@@ -1,3 +1,15 @@
 # Distribution
 
-The private 1.0.0 manifest is a development candidate. GitHub Pages provides a moving preview. `npm pack` provides a local archive. The hosted registry is generated from checked-in component scripts and includes MIT license text. Stable release gates include verified browser results, exact candidate checksums, redistribution rights, package identity and authenticated registry access. GitHub Releases, npm, GitHub Packages, jsDelivr, UNPKG and esm.sh must be validated independently. A working local install does not prove publication; a working Pages asset URL does not prove registry installer compatibility.
+The [v1.0.0 release](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.0) includes browser ZIP, source ZIP, unscoped local tarball, scoped tarball, combined release assets ZIP and SHA256SUMS. On Linux/macOS verify downloaded assets with `sha256sum -c SHA256SUMS` (macOS can use `shasum -a 256 -c SHA256SUMS`). Verify every file you intend to use. The tagged release is immutable by project policy; the Pages preview is moving.
+
+| Channel | Verified evidence |
+|---|---|
+| GitHub Release | Uploaded assets downloaded and checksum verified |
+| GitHub Packages | Scoped tarball SHA-512 matched registry metadata and installed remotely with authorization |
+| jsDelivr | Four tagged GitHub script URLs byte-matched source |
+| shadcn | Local real CLI installation and deployed JSON parity |
+| npm/pnpm/Yarn/Bun | Local exact archive consumption |
+
+For each component name n (toggle, stepper, button, matrix), the pinned CDN URL is `https://cdn.jsdelivr.net/gh/brajesh31-dev/pulpkit-ui@v1.0.0/n/n.js` with both n placeholders replaced. The public npm name returned HTTP 404 during release preflight; that is not reservation or ownership. Do not claim npm-backed jsDelivr, UNPKG or esm.sh until the published version and consumer are verified.
+
+See [release run](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49187422093) and [installation](INSTALLATION.md).

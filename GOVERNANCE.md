@@ -1,0 +1,3 @@
+# Project governance
+
+Brajesh Kumar (brajesh31-dev) maintains PulpKit UI. Main is the integration branch; version tags identify released source. Contributions should be scoped, reproducible, tested and compatible with the MIT license. Do not merge credential leaks, unverified binaries or generated drift. Security reports follow SECURITY.md. Releases require exact-commit checks, package verification and authorized registry access. Routine dependency PRs should be tested and merged or resolved, then their branches removed. Future security and dependency updates may create temporary branches; a single-branch snapshot is not a permanent ban on security updates.

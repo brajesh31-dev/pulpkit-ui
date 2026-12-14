@@ -1,0 +1,3 @@
+# Performance and resource usage
+
+Each standalone bundle embeds its shared engine and fruit imagery. Load only the controls the page actually uses; favor long-lived instances over repeatedly mounting large grids. WebGL contexts are a finite browser resource. The 2D path preserves core behavior if WebGL2 is unavailable. Use HTTP compression and immutable versioned assets in production. Avoid unrelated animations and measure frame time, memory and interaction latency on target hardware with browser developer tools. No universal frame-rate target or performance score is claimed. Record browser version, viewport, GPU and test scenario when reporting regressions.

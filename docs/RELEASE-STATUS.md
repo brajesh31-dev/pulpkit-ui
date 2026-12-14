@@ -18,3 +18,7 @@ The repository now has CI, local archive installation checks, a three-engine Pla
 ## Follow-up regression
 
 A canceled pointer gesture must stop its stroke without committing a tap. The new cross-browser case covers touch cancellation, an unrelated pointer release, a delayed release after cancellation, normal button reset, and ending a hold when a control becomes disabled.
+
+## Verified distribution details
+
+All six release assets were downloaded and checksummed, scoped GitHub Packages integrity and authenticated install passed, and all four tagged jsDelivr scripts byte-matched source. The public npm name and version returned HTTP 404 during release preflight. This does not reserve the name. See [distribution](DISTRIBUTION.md) and [release run](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49187422093).

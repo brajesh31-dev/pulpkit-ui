@@ -18,7 +18,7 @@
 
 Created and maintained by [Brajesh Kumar](https://github.com/brajesh31-dev). Five independent browser-native custom elements combine porcelain-inspired surfaces, fruit sprites, physical gestures, GPU nectar and synthesized audio. No runtime framework or third-party runtime dependency is required.
 
-![All four PulpKit controls](gallery/title.jpg)
+![The four controls included in the v1.0.2 release](gallery/title.jpg)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/navigation-dark.svg" />
@@ -38,7 +38,7 @@ Created and maintained by [Brajesh Kumar](https://github.com/brajesh31-dev). Fiv
 | [Berry stepper](stepper/) | `<pulpkit-stepper>` | Five crimson strawberries in sculpted concave dimples (`0`–`5`). Sweep across one to five berries in a single stroke, tap a dimple to toggle it, or step with Arrow keys. |
 | [Burst pedestal](button/) | `<pulpkit-button>` | A Black Mission Fig confirm pedestal. Press and hold for 0.66 seconds as the wine-plum rim fills 360° until it bursts and lights `✓`, or slash across it. |
 | [Swatch matrix](matrix/) | `<pulpkit-matrix>` | A 3×2 multi-select palette of all six fruits. Sweep across any combination to blend translucent nectar pigments on the porcelain; tap any cleaved well to deselect it. |
-| [Harvest Window](harvest/) | `<pulpkit-harvest>` | An inclusive range with separate native lower and upper sliders and form submission. |
+| [Harvest Window](https://brajesh31-dev.github.io/pulpkit-ui/harvest/) · [Source and API](harvest/) | `<pulpkit-harvest>` | An inclusive range with separate native lower and upper sliders and form submission. |
 
 ## Design and physics
 
@@ -54,6 +54,8 @@ The juice is simulated and shaded on the GPU in WebGL2 (`PulpKitFluidGL`): Beer-
 ## Quick start
 
 **Latest stable: [v1.0.2](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.2).** This update fixes canceled gestures committing an input and restricts the optional capture helper to documented actions. Public npm is not yet published; the release tarball, GitHub Packages and GitHub-backed CDN are separate install paths.
+
+**Harvest Window is a live preview from `main`.** [Try the standalone demo](https://brajesh31-dev.github.io/pulpkit-ui/harvest/) or [inspect the shadcn registry entry](https://brajesh31-dev.github.io/pulpkit-ui/r/harvest.json). It is not included in the v1.0.2 archives, npm-format package, or version-pinned CDN scripts. Use the checked-in [integration example](harvest/) if you need to evaluate it now.
 
 Load a version-pinned standalone script in an HTML page. Use an HTTP server, not a file URL, for local testing.
 
@@ -123,6 +125,7 @@ art/             Transparent fruit sprites
  stepper/        Standalone slider + API + demo
  button/         Standalone confirmation control + API + demo
  matrix/         Standalone palette + API + demo
+ harvest/        Standalone range demo on main; not in v1.0.2
  gallery/        Interactive collection
  docs/           Engineering and integration documentation
  skills/         Agent workflow, starter and core

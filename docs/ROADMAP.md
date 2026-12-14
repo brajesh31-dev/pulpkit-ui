@@ -19,6 +19,18 @@ This pass expands the original fruit-inspired control kit without replacing its 
 | 4. Finish repository quality work | Add relevant architecture, API, accessibility, design, performance, contributor, security, and troubleshooting docs from the portfolio checklist. Keep tests and workflows specific to this repo. Do not add fictitious infrastructure, notices, or duplicate workflows. |
 | 5. Verify and release | Exact final commit passes deterministic build, Chromium/Firefox/WebKit, keyboard/touch/fallback, pack/install, Pages, registry-file checks, issue/PR review and dependency checks. New GitHub tag and separate GitHub Packages are verified with immutable artifacts. No public npm publishing from this workstream. |
 
+## First live gallery milestone
+
+The next gallery milestone adds **15 distinct controls after Peel Radio Rail**, which is already a mainline gallery preview. This milestone is part of the 36-control roadmap, not a replacement for it. Do not count Harvest Window, Peel Radio Rail, a renamed control, a package-only entry, or an unreleased mockup toward the 15.
+
+| Sequence | Controls | Different tasks to verify |
+| --- | --- | --- |
+| 1–5 · Selection | Citrus Segment Tabs, Orchard Combobox, Pectin Chip List, Zest Segmented Choice, Preserve Palette | Navigate panels; search and choose; add or remove tags; pick one persistent mode; select an accessible palette. |
+| 6–11 · Numeric and form controls | Press Gauge, Nectar Ratio Mixer, Rind Threshold Band, Press Volume Dial, Batch Quantity Field, Orchard Rating | Read a measured value; adjust a two-part mix; set a bounded band; turn a continuous dial; enter an exact count; pick a discrete rating. |
+| 12–15 · Feedback | Nectar Progress Column, Ferment Activity Signal, Press Status Lamp, Orchard Notification | Track known progress; indicate unknown waiting time; read a persistent state; acknowledge or dismiss a message. |
+
+Each entry needs its own realistic interactive demo. Keep the porcelain stage, layered fruit art, and coherent gesture-to-feedback timing; reuse shared foley and the nectar engine where they serve the control. Use a lighter stage where the interaction does not warrant a canvas, with equivalent keyboard, touch, and reduced-motion behavior. The gallery should link to individual demos without creating a page full of active rendering contexts. Count a preview only after verifying the deployed route and its gallery link; stable release and package evidence remain separate.
+
 ## Component map
 
 Target: **36 distinct controls** (five in the starting mainline and 31 candidates). Names below are working labels, not existing APIs. If a proposed control duplicates another in behavior, replace it with a useful missing pattern instead of counting a skin.

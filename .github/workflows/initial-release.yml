@@ -1,19 +1,19 @@
-name: PulpKit authorized v1.0.0 release
+name: PulpKit authorized distribution release
 on:
   push:
     branches: [main]
     paths: ['.github/release-plan.json', '.github/workflows/initial-release.yml']
 permissions: {}
 concurrency:
-  group: pulpkit-initial-release-v1
+  group: pulpkit-authorized-distribution
   cancel-in-progress: false
-env:
-  RELEASE_TAG: v1.0.0
 jobs:
   prepare:
     if: github.repository == 'brajesh31-dev/pulpkit-ui' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    outputs:
+      version: ${{ steps.authorized.outputs.version }}
     permissions:
       contents: read
       actions: read
@@ -26,9 +26,15 @@ jobs:
           node-version: 24.14.0
           package-manager-cache: false
       - name: Confirm explicit version authorization
+        id: authorized
         run: |
           set -euo pipefail
-          node -e 'const p=require("./package.json"),a=require("./.github/release-plan.json"); if(p.name!=="pulpkit-ui"||p.private!==true||p.version!=="1.0.0"||a.version!==p.version||a.githubRelease!==true||a.githubPackages!==true||a.authorizedBy!=="Brajesh Kumar")process.exit(1)'
+          version="$(node -e 'const p=require("./package.json"),a=require("./.github/release-plan.json"); if(p.name!=="pulpkit-ui"||p.private!==true||! /^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$/.test(p.version)||a.version!==p.version||a.githubRelease!==true||a.githubPackages!==true||a.authorizedBy!=="Brajesh Kumar")process.exit(1); console.log(p.version)')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "RELEASE_VERSION=$version" >> "$GITHUB_ENV"
+          tag_exists=0
+          git ls-remote --exit-code origin "refs/tags/v$version" >/dev/null || tag_exists=$?
+          [[ "$tag_exists" == 2 ]] || { echo "Version tag already exists or could not be verified"; exit 1; }
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           npm test
           npm run check:package
@@ -39,7 +45,7 @@ jobs:
           set -euo pipefail
           for attempt in {1..45}; do
             ready=1
-            for workflow in ci.yml cross-browser.yml pages.yml distribution.yml; do
+            for workflow in ci.yml cross-browser.yml pages.yml distribution.yml codeql.yml repository-audit.yml; do
               result="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$GITHUB_SHA&event=push" --jq '[.workflow_runs[]|{status,conclusion}]|first // {}')"
               echo "$workflow $result"
               if [ "$(jq -r '.status // ""' <<<"$result")" = completed ] && [ "$(jq -r '.conclusion // ""' <<<"$result")" != success ]; then
@@ -76,15 +82,18 @@ jobs:
           mkdir "$RUNNER_TEMP/scoped-consumer"
           cd "$RUNNER_TEMP/scoped-consumer"
           printf '{"private":true}\n' > package.json
-          npm install --offline --ignore-scripts --no-audit --no-fund "$GITHUB_WORKSPACE/dist/brajesh31-dev-pulpkit-ui-1.0.0.tgz"
-          node -e 'const a=require("node:assert/strict"),n="@brajesh31-dev/pulpkit-ui",p=require(n+"/package.json");a.equal(p.version,"1.0.0");for(const [k,v] of Object.entries(p.exports))a(require.resolve(n+(k==="."?"":k.slice(1))).endsWith((typeof v==="string"?v:v.default).slice(2)),k)'
+          npm install --offline --ignore-scripts --no-audit --no-fund "$GITHUB_WORKSPACE/dist/brajesh31-dev-pulpkit-ui-${RELEASE_VERSION}.tgz"
+          node -e 'const a=require("node:assert/strict"),n="@brajesh31-dev/pulpkit-ui",p=require(n+"/package.json");a.equal(p.version,process.env.RELEASE_VERSION);for(const [k,v] of Object.entries(p.exports))a(require.resolve(n+(k==="."?"":k.slice(1))).endsWith((typeof v==="string"?v:v.default).slice(2)),k)'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: pulpkit-v1.0.0-release
+          name: pulpkit-verified-release
           path: dist/
           if-no-files-found: error
   release:
     needs: prepare
+    env:
+      RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+      RELEASE_TAG: v${{ needs.prepare.outputs.version }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -92,7 +101,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: pulpkit-v1.0.0-release
+          name: pulpkit-verified-release
           path: dist
       - name: Publish immutable GitHub Release and verify uploaded assets
         env:
@@ -103,13 +112,16 @@ jobs:
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release already exists; refusing to overwrite."; exit 1
           fi
-          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PulpKit UI v1.0.0" --notes "First release of PulpKit UI by Brajesh Kumar. Four standalone fruit-inspired Web Components with WebGL2 nectar rendering, synthesized audio, typed imports, keyboard and form support. Exact commit passed CI, browser matrix, Pages and distribution consumer gates. Download the browser ZIP, source ZIP, local npm archive or combined release bundle; verify SHA256SUMS. npmjs.com and GitHub Packages are independently verified channels." dist/*
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PulpKit UI $RELEASE_TAG" --notes "PulpKit UI by Brajesh Kumar. Four standalone fruit-inspired Web Components with WebGL2 nectar rendering, synthesized audio, typed imports, keyboard and form support. Exact commit passed CI, browser matrix, Pages and distribution consumer gates. Download the browser ZIP, source ZIP, local npm archive or combined release bundle; verify SHA256SUMS. npmjs.com and GitHub Packages are independently verified channels." dist/*
           mkdir "$RUNNER_TEMP/downloaded-release"
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/downloaded-release"
           (cd "$RUNNER_TEMP/downloaded-release" && sha256sum -c SHA256SUMS)
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,isPrerelease
   github-package:
-    needs: release
+    needs: [prepare, release]
+    env:
+      RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+      RELEASE_TAG: v${{ needs.prepare.outputs.version }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -121,7 +133,7 @@ jobs:
           package-manager-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: pulpkit-v1.0.0-release
+          name: pulpkit-verified-release
           path: dist
       - name: Publish scoped package and verify installation
         env:
@@ -129,8 +141,8 @@ jobs:
         run: |
           set -euo pipefail
           cd dist; sha256sum -c SHA256SUMS
-          FILE="brajesh31-dev-pulpkit-ui-1.0.0.tgz"
-          NAME="@brajesh31-dev/pulpkit-ui@1.0.0"
+          FILE="brajesh31-dev-pulpkit-ui-${RELEASE_VERSION}.tgz"
+          NAME="@brajesh31-dev/pulpkit-ui@${RELEASE_VERSION}"
           REGISTRY="https://npm.pkg.github.com/"
           export NPM_CONFIG_USERCONFIG="$(mktemp "$RUNNER_TEMP/pulpkit-npmrc.XXXXXX")"
           trap 'rm -f "$NPM_CONFIG_USERCONFIG"' EXIT
@@ -148,10 +160,13 @@ jobs:
           mkdir "$RUNNER_TEMP/remote-consumer"; cd "$RUNNER_TEMP/remote-consumer"
           printf '{"private":true}\n' > package.json
           npm install --ignore-scripts --no-audit --no-fund "$NAME" --registry "$REGISTRY"
-          node -e 'const a=require("node:assert/strict"),n="@brajesh31-dev/pulpkit-ui",p=require(n+"/package.json");a.equal(p.version,"1.0.0");for(const [k,v] of Object.entries(p.exports))a(require.resolve(n+(k==="."?"":k.slice(1))).endsWith((typeof v==="string"?v:v.default).slice(2)),k)'
+          node -e 'const a=require("node:assert/strict"),n="@brajesh31-dev/pulpkit-ui",p=require(n+"/package.json");a.equal(p.version,process.env.RELEASE_VERSION);for(const [k,v] of Object.entries(p.exports))a(require.resolve(n+(k==="."?"":k.slice(1))).endsWith((typeof v==="string"?v:v.default).slice(2)),k)'
           echo 'Verified GitHub Packages integrity and authenticated remote install.' >> "$GITHUB_STEP_SUMMARY"
   public-channels:
-    needs: release
+    needs: [prepare, release]
+    env:
+      RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+      RELEASE_TAG: v${{ needs.prepare.outputs.version }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -163,18 +178,19 @@ jobs:
       - name: Check npm name and exact versioned GitHub CDN assets
         run: |
           python3 - <<'PY'
-          import hashlib,time
+          import os,time
           from pathlib import Path
           from urllib.request import urlopen
           from urllib.error import HTTPError,URLError
-          for url in ['https://registry.npmjs.org/pulpkit-ui','https://registry.npmjs.org/pulpkit-ui/1.0.0']:
+          version=os.environ['RELEASE_VERSION']
+          for url in ['https://registry.npmjs.org/pulpkit-ui',f'https://registry.npmjs.org/pulpkit-ui/{version}']:
               try:
                   with urlopen(url,timeout=20) as r: print(url,r.status)
               except HTTPError as e: print(url,e.code)
               except (URLError,TimeoutError) as e: print(url,'unverified:',e)
           for name in ['toggle','stepper','button','matrix']:
               path=name+'/'+name+'.js'
-              url='https://cdn.jsdelivr.net/gh/brajesh31-dev/pulpkit-ui@v1.0.0/'+path
+              url=f'https://cdn.jsdelivr.net/gh/brajesh31-dev/pulpkit-ui@v{version}/'+path
               result='not verified'
               for attempt in range(3):
                   try:

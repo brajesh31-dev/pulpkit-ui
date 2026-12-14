@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1
 
 - Canceling a touch gesture no longer commits a tap or resets an already confirmed button. A control disabled mid-gesture stops its active stroke.
 

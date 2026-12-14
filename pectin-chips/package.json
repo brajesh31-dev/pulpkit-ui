@@ -1,0 +1,34 @@
+{
+  "name": "@brajesh31-dev/pulpkit-ui-pectin-chips",
+  "version": "1.0.0",
+  "description": "Form-associated PulpKit fruit-chip list with native multiple selection and glaze motion.",
+  "type": "module",
+  "main": "./pectin-chips.js",
+  "types": "./pectin-chips.d.ts",
+  "exports": {
+    ".": {
+      "types": "./pectin-chips.d.ts",
+      "default": "./pectin-chips.js"
+    }
+  },
+  "sideEffects": true,
+  "files": [
+    "pectin-chips.js",
+    "pectin-chips.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "author": "Brajesh Kumar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/pulpkit-ui.git",
+    "directory": "pectin-chips"
+  },
+  "keywords": [
+    "web-components",
+    "checkbox",
+    "pulpkit-ui",
+    "accessibility"
+  ]
+}

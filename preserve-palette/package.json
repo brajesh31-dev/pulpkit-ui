@@ -1,0 +1,34 @@
+{
+  "name": "@brajesh31-dev/pulpkit-ui-preserve-palette",
+  "version": "1.0.0",
+  "description": "Form-associated fruit-preserve recipe palette with glaze ratios and tactile sealing.",
+  "type": "module",
+  "main": "./preserve-palette.js",
+  "types": "./preserve-palette.d.ts",
+  "exports": {
+    ".": {
+      "types": "./preserve-palette.d.ts",
+      "default": "./preserve-palette.js"
+    }
+  },
+  "sideEffects": true,
+  "files": [
+    "preserve-palette.js",
+    "preserve-palette.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "author": "Brajesh Kumar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/pulpkit-ui.git",
+    "directory": "preserve-palette"
+  },
+  "keywords": [
+    "web-components",
+    "palette",
+    "pulpkit-ui",
+    "accessibility"
+  ]
+}

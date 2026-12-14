@@ -1,0 +1,34 @@
+{
+  "name": "@brajesh31-dev/pulpkit-ui-peel-radio",
+  "version": "1.0.0",
+  "description": "PulpKit’s single-choice citrus rail, a form-associated browser custom element by Brajesh Kumar.",
+  "type": "module",
+  "main": "./peel-radio.js",
+  "types": "./peel-radio.d.ts",
+  "exports": {
+    ".": {
+      "types": "./peel-radio.d.ts",
+      "default": "./peel-radio.js"
+    }
+  },
+  "sideEffects": true,
+  "files": [
+    "peel-radio.js",
+    "peel-radio.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "author": "Brajesh Kumar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/pulpkit-ui.git",
+    "directory": "peel-radio"
+  },
+  "keywords": [
+    "web-components",
+    "radio-group",
+    "form-associated",
+    "pulpkit-ui"
+  ]
+}

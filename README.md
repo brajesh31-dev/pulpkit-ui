@@ -16,7 +16,7 @@
 
 # PulpKit UI
 
-Created and maintained by [Brajesh Kumar](https://github.com/brajesh31-dev). Four independent browser-native custom elements combine porcelain-inspired surfaces, fruit sprites, physical gestures, GPU nectar and synthesized audio. No runtime framework or third-party runtime dependency is required.
+Created and maintained by [Brajesh Kumar](https://github.com/brajesh31-dev). Five independent browser-native custom elements combine porcelain-inspired surfaces, fruit sprites, physical gestures, GPU nectar and synthesized audio. No runtime framework or third-party runtime dependency is required.
 
 ![All four PulpKit controls](gallery/title.jpg)
 
@@ -38,6 +38,7 @@ Created and maintained by [Brajesh Kumar](https://github.com/brajesh31-dev). Fou
 | [Berry stepper](stepper/) | `<pulpkit-stepper>` | Five crimson strawberries in sculpted concave dimples (`0`–`5`). Sweep across one to five berries in a single stroke, tap a dimple to toggle it, or step with Arrow keys. |
 | [Burst pedestal](button/) | `<pulpkit-button>` | A Black Mission Fig confirm pedestal. Press and hold for 0.66 seconds as the wine-plum rim fills 360° until it bursts and lights `✓`, or slash across it. |
 | [Swatch matrix](matrix/) | `<pulpkit-matrix>` | A 3×2 multi-select palette of all six fruits. Sweep across any combination to blend translucent nectar pigments on the porcelain; tap any cleaved well to deselect it. |
+| [Harvest Window](harvest/) | `<pulpkit-harvest>` | An inclusive range with separate native lower and upper sliders and form submission. |
 
 ## Design and physics
 

@@ -254,6 +254,24 @@ with sync_playwright() as pw:
         assert card.locator("output").inner_text() == "Orchard jam sealed"
         assert preserve.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         preserve.close()
+        lightweight = browser.new_page(viewport={"width": 390, "height": 820}, reduced_motion="no-preference")
+        lightweight.on("pageerror", lambda exc: errors.append(str(exc)))
+        response = lightweight.goto(base + "gallery/#zest-choice", wait_until="load")
+        assert response and response.ok
+        card = lightweight.locator("#zest-choice")
+        card.get_by_role("radio", name="Intense").scroll_into_view_if_needed()
+        lightweight.evaluate("""() => {
+          window.galleryContexts=0;
+          const original=HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext=function(kind,...args){
+            if(kind==='webgl2') window.galleryContexts++;
+            return original.call(this,kind,...args);
+          };
+        }""")
+        card.get_by_role("radio", name="Intense").click()
+        assert card.locator("output").inner_text() == "Intense setting"
+        assert lightweight.evaluate("window.galleryContexts") == 0
+        lightweight.close()
         assert not errors, errors
         print(engine, "gallery, standalone and embed routes, component API and form smoke tests passed")
     finally:

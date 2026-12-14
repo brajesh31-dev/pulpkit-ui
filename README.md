@@ -28,7 +28,19 @@ Created and maintained by [Brajesh Kumar](https://github.com/brajesh31-dev). Fiv
 
 ## Contents
 
-[Components](#component-collection) · [Physics](#design-and-physics) · [Installation](#quick-start) · [Distribution](#distribution-matrix) · [API](#component-api) · [Architecture](#architecture) · [Accessibility](#accessibility-and-compatibility) · [Documentation](#documentation-hub) · [Development](#development-and-verification) · [Security](#security-and-maintenance) · [Author](#author-and-license)
+[Choose a control](#choosing-a-control) · [Components](#component-collection) · [Physics](#design-and-physics) · [Installation](#quick-start) · [Distribution](#distribution-matrix) · [API](#component-api) · [Architecture](#architecture) · [Accessibility](#accessibility-and-compatibility) · [Documentation](#documentation-hub) · [Development](#development-and-verification) · [Security](#security-and-maintenance) · [Author](#author-and-license)
+
+## Choosing a control
+
+| If your user wants to… | Start with | Integration note |
+| --- | --- | --- |
+| Turn a persistent setting on or off | Chop toggle | A named, checked toggle submits its value. An unchecked toggle is omitted. |
+| Pick a small count with a known upper bound | Berry stepper | Its named form value includes zero. Prefer a plain numeric field for larger or free-form ranges. |
+| Confirm a deliberate action | Burst pedestal | Listen for `confirm`; it does not submit a form by itself or authorize an operation. |
+| Build a selection from several alternatives | Swatch matrix | The selected fruit identifiers are submitted as a comma-separated value. If exactly one answer is required, use native radios rather than this multi-select. |
+| Set both ends of an inclusive interval | Harvest Window | Two native sliders; the ordered pair is submitted as comma-separated endpoints. Mainline preview only in this release line. |
+
+**Where to use it:** PulpKit works best on a settings screen, a small editor, or a focused demo where a tactile response helps the user see what changed. For a dense table with many repeated fields, prefer native controls. Each engine-backed instance owns a canvas and can use a WebGL context.
 
 ## Component collection
 
@@ -53,7 +65,7 @@ The juice is simulated and shaded on the GPU in WebGL2 (`PulpKitFluidGL`): Beer-
 
 ## Quick start
 
-**Latest stable: [v1.0.2](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.2).** This update fixes canceled gestures committing an input and restricts the optional capture helper to documented actions. Public npm is not yet published; the release tarball, GitHub Packages and GitHub-backed CDN are separate install paths.
+**Latest stable: [v1.0.2](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.2).** This update fixes canceled gestures committing an input and restricts the optional capture helper to documented actions. The release tarball, GitHub Packages and GitHub-backed CDN are separate install paths. Public npm publication is handled separately by the maintainer; do not use the public registry as an install instruction based on this README.
 
 **Harvest Window is a live preview from `main`.** [Try the standalone demo](https://brajesh31-dev.github.io/pulpkit-ui/harvest/) or [inspect the shadcn registry entry](https://brajesh31-dev.github.io/pulpkit-ui/r/harvest.json). It is not included in the v1.0.2 archives, npm-format package, or version-pinned CDN scripts. Use the checked-in [integration example](harvest/) if you need to evaluate it now.
 
@@ -90,6 +102,39 @@ npx shadcn@4.24.1 add https://brajesh31-dev.github.io/pulpkit-ui/r/toggle.json
 
 Replace toggle with stepper, button or matrix. The CLI installs the script and MIT license under `public/pulpkit-ui/`. Serve that directory from your application.
 
+### A complete form example
+
+This example loads just Chop. The switch contributes to `FormData` only while it is on. The native submit and reset buttons work independently of the effect.
+
+~~~html
+<script defer src="https://cdn.jsdelivr.net/gh/brajesh31-dev/pulpkit-ui@v1.0.2/toggle/toggle.js"></script>
+
+<form id="preferences">
+  <p>Use ambient mode</p>
+  <pulpkit-toggle label="Use ambient mode" name="ambient" value="enabled"></pulpkit-toggle>
+  <button type="submit">Preview setting</button>
+  <button type="reset">Reset</button>
+  <output id="result" aria-live="polite"></output>
+</form>
+
+<script>
+  const form = document.querySelector('#preferences');
+  const result = document.querySelector('#result');
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    result.textContent = data.has('ambient') ? 'Ambient mode is on' : 'Ambient mode is off';
+  });
+
+  form.addEventListener('reset', () => {
+    result.textContent = '';
+  });
+</script>
+~~~
+
+When building a real submission, validate the field value on the application server. Do not trigger irreversible actions just because an animation or custom event finished.
+
 ## Distribution matrix
 
 | Channel | Status | Location |
@@ -112,12 +157,12 @@ Replace toggle with stepper, button or matrix. The CLI installs the script and M
 | `pulpkit-button` | Button | Hold, slash, keyboard | [API](button/README.md) · [Demo](https://brajesh31-dev.github.io/pulpkit-ui/button/) |
 | `pulpkit-matrix` | Group | Sweep, multi-select | [API](matrix/README.md) · [Demo](https://brajesh31-dev.github.io/pulpkit-ui/matrix/) |
 
-Toggle, stepper and matrix participate in forms. Use the component references for exact attributes, events and properties. Set `PulpKit.Sound.on = false` after a component loads to mute the shared audio system.
+Toggle, stepper and matrix participate in forms in v1.0.2. Mainline Harvest participates too; see its [API and form examples](harvest/README.md). Use the component references for exact attributes, events and properties. Set `PulpKit.Sound.on = false` after an engine-backed component loads to mute the shared audio system. Harvest has no audio.
 
 ## Architecture
 
 ~~~text
-src/elements/    Component-specific input and behavior
+<control>/element.js  Authored source for the four engine-backed controls
 core.js          Shared rendering, physics, clock, audio
 art/             Transparent fruit sprites
  tools/          Deterministic build, registry, tests and release
@@ -131,11 +176,30 @@ art/             Transparent fruit sprites
  skills/         Agent workflow, starter and core
 ~~~
 
-Source changes flow through the generator into self-contained browser bundles. All components share the first loaded `window.PulpKit` engine. See [architecture](docs/ARCHITECTURE.md) and [making-of](making-of/).
+The four engine-backed components share the first loaded `window.PulpKit` runtime. Their standalone scripts embed the renderer and only the assets each needs. Harvest Window is authored separately around two native inputs; it does not load the motion engine.
+
+~~~mermaid
+flowchart LR
+    A["Pointer, touch, or keyboard"] --> B["Resolve and commit component state"]
+    B --> C["Accessible state, form value, and events"]
+    B --> D{"Render path"}
+    D -->|"Engine control"| E["WebGL2 nectar or Canvas 2D fallback"]
+    D -->|"Harvest Window"| F["Native range inputs"]
+~~~
+
+See [all flowcharts](docs/DIAGRAMS.md) for runtime, build, and release diagrams, [architecture](docs/ARCHITECTURE.md) for source of truth, and [making-of](making-of/) for the material design.
 
 ## Accessibility and compatibility
 
 Keyboard interactions, form reset, disabled fieldsets and pre-mount values have automated coverage. The three-engine smoke matrix covers Chromium, Firefox and WebKit; see the [release checks](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49189719920) for v1.0.2. WebGL2 provides richer nectar optics; the 2D fallback preserves controls when the GPU path is unavailable. Screen-reader compatibility, real-device Safari, reduced-motion parity and formal WCAG conformance are not certified. Provide native alternatives where interaction or motion creates barriers. See [accessibility](docs/ACCESSIBILITY.md), [compatibility](docs/COMPATIBILITY.md) and [limitations](docs/LIMITATIONS.md).
+
+## Integration and performance checks
+
+1. **Start with one standalone script.** When there is only one control, do not import the aggregate merely for convenience.
+2. **Give every field a visible label and a useful accessible name.** Do not make fruit color, foley, or motion the only indication of a state change. Test keyboard operation and form reset separately.
+3. **Test the low-resource and fallback paths.** Verify at narrow and wide widths, with WebGL2 unavailable, and with sound disabled. Room around a captured touch surface lets a user scroll past it.
+4. **Add a native alternative when the project requires it.** Test reduced motion and assistive technology in the actual host application rather than assuming a browser-smoke pass establishes compatibility.
+5. **Pin an immutable version in production.** A live Pages preview is a useful evaluation surface, not a stable dependency. Confirm package and archive checksums through the [distribution guide](docs/DISTRIBUTION.md).
 
 ## Documentation hub
 
@@ -159,7 +223,7 @@ npm run check:package
 python3 -m http.server 8000
 ~~~
 
-Edit `core.js`, `src/elements/` and `tools/spec.mjs`, not generated bundles or generated API docs. See [developer guide](docs/DEVELOPMENT.md) for the browser and distribution checks. The [Actions dashboard](https://github.com/brajesh31-dev/pulpkit-ui/actions) is the source of current check status.
+Edit `core.js`, the selected control’s `element.js` and `tools/spec.mjs`, not generated bundles or generated API docs. Harvest is an authored standalone exception. See [developer guide](docs/DEVELOPMENT.md) for the browser and distribution checks. The [Actions dashboard](https://github.com/brajesh31-dev/pulpkit-ui/actions) is the source of current check status.
 
 ## Coding agents
 
@@ -168,6 +232,10 @@ Use [llms.txt](llms.txt) and [the included skill](skills/pulpkit-ui/SKILL.md) fo
 ## Security and maintenance
 
 Report vulnerabilities through the [security policy](SECURITY.md). See [security engineering](docs/SECURITY-ENGINEERING.md), [support](SUPPORT.md), [code of conduct](CODE_OF_CONDUCT.md), [changelog](CHANGELOG.md) and [governance](GOVERNANCE.md). A passing scan is evidence for that scope, not proof of zero vulnerabilities.
+
+## What counts as ready to release?
+
+The candidate must pass deterministic build and package checks, keyboard/touch and browser regression checks, security and repository audits, and the deployed Pages smoke checks on the same final commit. Confirm that issues and PRs have been resolved rather than closed solely to clear a counter. Verify the archive, Pages, and package destinations independently; none proves the other channels shipped. The [roadmap](docs/ROADMAP.md) separates future components from released controls.
 
 ## Author and license
 

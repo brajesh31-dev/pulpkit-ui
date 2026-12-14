@@ -16,7 +16,7 @@
 
 # PulpKit UI
 
-Created and maintained by [Brajesh Kumar](https://github.com/brajesh31-dev). Five independent browser-native custom elements combine porcelain-inspired surfaces, fruit sprites, physical gestures, GPU nectar and synthesized audio. No runtime framework or third-party runtime dependency is required.
+Created and maintained by [Brajesh Kumar](https://github.com/brajesh31-dev). Browser-native custom elements combine porcelain-inspired surfaces, fruit sprites, physical gestures, optional visual effects, and synthesized audio. No runtime framework or third-party runtime dependency is required.
 
 ![The four controls included in the v1.0.2 release](gallery/title.jpg)
 
@@ -26,9 +26,23 @@ Created and maintained by [Brajesh Kumar](https://github.com/brajesh31-dev). Fiv
   <img src="docs/assets/navigation-light.svg" width="100%" alt="Explore, install, build and release" />
 </picture>
 
-## Contents
+## Table of contents
 
-[Choose a control](#choosing-a-control) · [Components](#component-collection) · [Physics](#design-and-physics) · [Installation](#quick-start) · [Distribution](#distribution-matrix) · [API](#component-api) · [Architecture](#architecture) · [Accessibility](#accessibility-and-compatibility) · [Documentation](#documentation-hub) · [Development](#development-and-verification) · [Security](#security-and-maintenance) · [Author](#author-and-license)
+1. [Choosing a control](#choosing-a-control)
+2. [Component collection](#component-collection)
+3. [Design and physics](#design-and-physics)
+4. [Quick start](#quick-start)
+5. [Distribution matrix](#distribution-matrix)
+6. [Component API](#component-api)
+7. [Architecture](#architecture)
+8. [Accessibility and compatibility](#accessibility-and-compatibility)
+9. [Integration and performance checks](#integration-and-performance-checks)
+10. [Documentation hub](#documentation-hub)
+11. [Development and verification](#development-and-verification)
+12. [Coding agents](#coding-agents)
+13. [Security and maintenance](#security-and-maintenance)
+14. [What counts as ready to release?](#what-counts-as-ready-to-release)
+15. [Author and license](#author-and-license)
 
 ## Choosing a control
 
@@ -51,6 +65,18 @@ Created and maintained by [Brajesh Kumar](https://github.com/brajesh31-dev). Fiv
 | [Burst pedestal](button/) | `<pulpkit-button>` | A Black Mission Fig confirm pedestal. Press and hold for 0.66 seconds as the wine-plum rim fills 360° until it bursts and lights `✓`, or slash across it. |
 | [Swatch matrix](matrix/) | `<pulpkit-matrix>` | A 3×2 multi-select palette of all six fruits. Sweep across any combination to blend translucent nectar pigments on the porcelain; tap any cleaved well to deselect it. |
 | [Harvest Window](https://brajesh31-dev.github.io/pulpkit-ui/harvest/) · [Source and API](harvest/) | `<pulpkit-harvest>` | An inclusive range with separate native lower and upper sliders and form submission. |
+
+### Five gallery additions
+
+| Control | Element | Use |
+| --- | --- | --- |
+| [Citrus Segment Tabs](citrus-tabs/) | `<pulpkit-citrus-tabs>` | Navigate among views. |
+| [Orchard Combobox](orchard-combobox/) | `<pulpkit-orchard-combobox>` | Search and choose one option. |
+| [Pectin Chip List](pectin-chips/) | `<pulpkit-pectin-chips>` | Choose or remove multiple options. |
+| [Zest Segmented Choice](zest-choice/) | `<pulpkit-zest-choice>` | Select one intensity. |
+| [Preserve Palette](preserve-palette/) | `<pulpkit-preserve-palette>` | Draft and seal one recipe. |
+
+[Try all five in the gallery](https://brajesh31-dev.github.io/pulpkit-ui/gallery/). Mainline demos and versioned packages are separate delivery channels; cross-check the [release status](docs/RELEASE-STATUS.md) before installing a pinned version.
 
 ## Design and physics
 
@@ -203,6 +229,8 @@ Keyboard interactions, form reset, disabled fieldsets and pre-mount values have 
 
 ## Documentation hub
 
+Start with [Quickstart](QUICKSTART.md) or [Install](INSTALL.md). See [Authors](AUTHORS.md), [Contributors](CONTRIBUTORS.md), [Maintainers](MAINTAINERS.md), [Privacy](PRIVACY.md), [Disclaimer](DISCLAIMER.md), [Notice](NOTICE), and [Third-party notices](THIRD_PARTY_NOTICES.md) for project policies and attribution.
+
 | Start here | Build and integrate | Maintain and release |
 |---|---|---|
 | [Documentation index](docs/README.md) | [Integration](docs/INTEGRATION.md) | [Security policy](SECURITY.md) |
@@ -220,10 +248,10 @@ cd pulpkit-ui
 npm run build
 npm test
 npm run check:package
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ~~~
 
-Edit `core.js`, the selected control’s `element.js` and `tools/spec.mjs`, not generated bundles or generated API docs. Harvest is an authored standalone exception. See [developer guide](docs/DEVELOPMENT.md) for the browser and distribution checks. The [Actions dashboard](https://github.com/brajesh31-dev/pulpkit-ui/actions) is the source of current check status.
+For the five gallery additions, edit the authored component, demo and declarations in that component’s folder. The original four use a separate generated-bundle path; preserve them during gallery or documentation maintenance. See [developer guide](docs/DEVELOPMENT.md) for the browser and distribution checks. The [Actions dashboard](https://github.com/brajesh31-dev/pulpkit-ui/actions) is the source of current check status.
 
 ## Coding agents
 

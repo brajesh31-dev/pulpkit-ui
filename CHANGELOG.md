@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Five gallery additions: Citrus Segment Tabs, Orchard Combobox, Pectin Chip List, Zest Segmented Choice and Preserve Palette.
+- Independent scoped component archives, optional umbrella subpaths, TypeScript declarations and standalone demos.
+- Gallery integration notes, the architecture decision and browser interaction checks.
+
+### Changed
+- The five new gallery cards use lighter nectar effects and do not initialize an extra WebGL context on a tap. Original Toggle, Stepper, Button and Matrix files and gallery behavior remain unchanged.
+
+Public npm registry publication is separate and is not asserted here.
+
+
 ## 1.0.2
 
 - Treat optional capture-tool actions as validated data rather than browser JavaScript.

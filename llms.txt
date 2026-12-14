@@ -14,9 +14,19 @@ Each is one plain script that registers a custom element. Load it with a script 
 - [Burst pedestal](https://brajesh31-dev.github.io/pulpkit-ui/button/button.js): A press-to-confirm pedestal cradling a macro-photographed Black Mission Fig. Hold for 0.66 seconds to compress the fig and fill its 360° wine-plum rim until it erupts in a radial hydraulic burst and lights a checkmark; or slash upward through the fig for mid-air combos. `<pulpkit-button>`: Use <pulpkit-button label="Confirm publish"></pulpkit-button>. Listen for confirm (and reset). el.confirmed reflects the state; el.burst() and el.reset() drive it from code. [Docs](https://github.com/brajesh31-dev/pulpkit-ui/blob/main/button/README.md)
 - [Swatch matrix](https://brajesh31-dev.github.io/pulpkit-ui/matrix/matrix.js): A 3×2 multi-select palette cradling all six photographed studio fruits (Blood Orange, Yuzu, Kiwi, Strawberry, Fig, Watermelon). Sweep through any combination in one continuous stroke to mix translucent nectar pigments on the GPU, tap any cleaved well to deselect it, or swipe upward for multi-color mid-air combos. `<pulpkit-matrix>`: Use <pulpkit-matrix name="flavors"></pulpkit-matrix>. Read el.selected (array of fruit keys) or el.value (comma-separated); listen for change. Works in forms with a name. [Docs](https://github.com/brajesh31-dev/pulpkit-ui/blob/main/matrix/README.md)
 
-Install any one with the shadcn CLI: `npx shadcn@4.24.1 add https://brajesh31-dev.github.io/pulpkit-ui/r/NAME.json`, where NAME is toggle, stepper, button, matrix. The file lands in `public/pulpkit-ui/`.
+Install any one with the shadcn CLI: `npx shadcn@4.24.1 add https://brajesh31-dev.github.io/pulpkit-ui/r/NAME.json`, where NAME is toggle, stepper, button, matrix, harvest, citrus-tabs, orchard-combobox, pectin-chips, zest-choice, preserve-palette. The file lands in `public/pulpkit-ui/`.
 
 Each scales cleanly to its CSS width at a 16:9 aspect ratio, renders viscous nectar with WebGL2 (falling back to 2D canvas without it), and is drawn for a warm light page (`#F1EAE0`). Sound plays after the first user gesture; `PulpKit.Sound.on = false` silences them all.
+
+### Five gallery additions
+
+- [Citrus Segment Tabs](https://brajesh31-dev.github.io/pulpkit-ui/citrus-tabs/): Accessible tabs with manual activation and a citrus rail. Registry JSON: https://brajesh31-dev.github.io/pulpkit-ui/r/citrus-tabs.json
+- [Orchard Combobox](https://brajesh31-dev.github.io/pulpkit-ui/orchard-combobox/): Searchable fruit selection with native form participation. Registry JSON: https://brajesh31-dev.github.io/pulpkit-ui/r/orchard-combobox.json
+- [Pectin Chip List](https://brajesh31-dev.github.io/pulpkit-ui/pectin-chips/): A multi-choice fruit tray using native checkboxes. Registry JSON: https://brajesh31-dev.github.io/pulpkit-ui/r/pectin-chips.json
+- [Zest Segmented Choice](https://brajesh31-dev.github.io/pulpkit-ui/zest-choice/): A native radio group with a porcelain shuttle. Registry JSON: https://brajesh31-dev.github.io/pulpkit-ui/r/zest-choice.json
+- [Preserve Palette](https://brajesh31-dev.github.io/pulpkit-ui/preserve-palette/): A draft-and-commit palette with three glaze ratios. Registry JSON: https://brajesh31-dev.github.io/pulpkit-ui/r/preserve-palette.json
+
+Each new script can be installed on its own. An optional shared core can provide foley; the new inline gallery cards do not start a WebGL context on interaction.
 
 ## The skill
 

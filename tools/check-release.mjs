@@ -8,6 +8,7 @@ const registry = JSON.parse(read('registry.json'));
 const ids = ['toggle','stepper','button','matrix'];
 assert.deepEqual(registry.items.map(x=>x.name).sort(), [...ids,'harvest'].sort());
 assert.equal(pkg.name, 'pulpkit-ui');
+assert.equal(read('VERSION').trim(),pkg.version);
 assert.equal(pkg.license,'MIT');
 assert.match(read('LICENSE'), /MIT License/);
 assert.deepEqual(read('LICENSE').match(/^Copyright .*$/gm), ['Copyright (c) 2026 Brajesh Kumar']);

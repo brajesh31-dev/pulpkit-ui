@@ -3,6 +3,7 @@
 > Four ordinary UI controls built from macro-photographed fruit resting on matte alabaster porcelain: a chop toggle, a five-berry stepper rail, a press-to-burst fig confirm pedestal, and a 3×2 six-fruit swatch matrix. Cleaving any fruit splits it in 3D with swipe-angle physics and blooms Beer-Lambert viscous nectar across the porcelain on the GPU; swiping upward launches cleaved fruit into hang-time for continuous multi-piece combos. Each control is one plain script that registers a custom element, with its WebGL2 engine, Web Audio foley and fruit WebP sprites inside it: no dependencies, no build step, no external fetches.
 
 Live gallery: https://brajesh31-dev.github.io/pulpkit-ui
+Independent native control: [Harvest Window](https://brajesh31-dev.github.io/pulpkit-ui/harvest/)
 
 ## Drop-in controls
 

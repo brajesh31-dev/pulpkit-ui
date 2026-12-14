@@ -7,7 +7,7 @@ out.mkdir(parents=True,exist_ok=True)
 pkg=json.loads((root/'package.json').read_text()); version=pkg['version']
 assert pkg['private'] is True
 subprocess.run(['npm','pack','--ignore-scripts','--pack-destination',str(out)],cwd=root,check=True)
-names=['toggle','stepper','button','matrix']
+names=['toggle','stepper','button','matrix','harvest']
 paths=['LICENSE','README.md','CHANGELOG.md','core.js','pulpkit-ui.js','pulpkit-ui.d.ts','types/elements.d.ts','llms.txt','registry.json']+[f'{n}/{n}.{ext}' for n in names for ext in ['js','d.ts']]+[f'{n}/README.md' for n in names]
 with zipfile.ZipFile(out/f'pulpkit-ui-{version}-browser.zip','w',zipfile.ZIP_DEFLATED) as z:
     for name in sorted(paths):

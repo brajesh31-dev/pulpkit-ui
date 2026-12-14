@@ -27,7 +27,11 @@
       "default": "./matrix/matrix.js"
     },
     "./core": "./core.js",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./harvest": {
+      "types": "./harvest/harvest.d.ts",
+      "default": "./harvest/harvest.js"
+    }
   },
   "files": [
     "pulpkit-ui.js",
@@ -54,7 +58,10 @@
     "docs/INSTALLATION.md",
     "docs/COMPATIBILITY.md",
     "docs/ACCESSIBILITY.md",
-    "docs/DISTRIBUTION.md"
+    "docs/DISTRIBUTION.md",
+    "harvest/harvest.js",
+    "harvest/harvest.d.ts",
+    "harvest/README.md"
   ],
   "sideEffects": true,
   "scripts": {

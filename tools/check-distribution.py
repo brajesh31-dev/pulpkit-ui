@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.request import urlopen
 ROOT=Path(__file__).resolve().parents[1]
 PKG=json.loads((ROOT/'package.json').read_text())
-NAMES=['toggle','stepper','button','matrix']
+NAMES=['toggle','stepper','button','matrix','harvest']
 ENV={**os.environ,'CI':'true','NO_COLOR':'1'}
 def run(args,cwd=ROOT):
     subprocess.run(args,cwd=cwd,check=True,timeout=240,env=ENV,stdin=subprocess.DEVNULL)

@@ -74,10 +74,15 @@ jobs:
           NODE_AUTH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          export NPM_CONFIG_USERCONFIG="$(mktemp "$RUNNER_TEMP/pulpkit-gallery-npmrc.XXXXXX")"
+          trap 'rm -f "$NPM_CONFIG_USERCONFIG"' EXIT
+          chmod 600 "$NPM_CONFIG_USERCONFIG"
+          printf '%s\n' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import {createHash} from 'node:crypto';
           import {readFileSync} from 'node:fs';
+          import {resolve} from 'node:path';
           import {spawnSync} from 'node:child_process';
           const registry=process.env.REGISTRY;
           assert.equal(registry,'https://npm.pkg.github.com/');
@@ -90,7 +95,7 @@ jobs:
             const archive='gallery-dist/'+item.archive;
             assert.equal(createHash('sha256').update(readFileSync(archive)).digest('hex'),item.sha256);
           }
-          const command=(...args)=>spawnSync('npm',[...args,'--registry='+registry],{encoding:'utf8'});
+          const command=(...args)=>spawnSync('npm',[...args,'--registry='+registry,'--prefer-online'],{encoding:'utf8'});
           function integrity(item){
             const result=command('view',item.name+'@'+item.version,'dist.integrity','--json');
             if(result.status===0 && result.stdout.trim()) return JSON.parse(result.stdout);
@@ -101,10 +106,20 @@ jobs:
           for(const [i,item] of data.entries()) if(existing[i]!==null) assert.equal(existing[i],item.integrity,item.name+' already exists at different bytes');
           for(const [i,item] of data.entries()){
             if(existing[i]===null){
-              const result=command('publish','gallery-dist/'+item.archive,'--ignore-scripts');
-              assert.equal(result.status,0,'GitHub Packages publication failed for '+item.name);
+              const result=command('publish',resolve('gallery-dist',item.archive),'--ignore-scripts');
+              if(result.status!==0){
+                const errors=(result.stderr||'').split('\n').filter(line=>/^npm (?:error|ERR!) /i.test(line)&&!/debug log|headers?|token|authorization|bearer|_auth/i.test(line)).slice(0,10);
+                throw Error('GitHub Packages publication failed for '+item.name+'\n'+errors.join('\n'));
+              }
             }
-            assert.equal(integrity(item),item.integrity,item.name+' registry integrity mismatch');
+            let actual=null;
+            for(const delay of [0,2500,5000,10000]){
+              if(delay) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,delay);
+              actual=integrity(item);
+              if(actual===item.integrity) break;
+            }
+            assert.equal(actual,item.integrity,item.name+' registry integrity mismatch');
             console.log('Verified '+item.name+'@'+item.version+' on GitHub Packages');
           }
           JS
+

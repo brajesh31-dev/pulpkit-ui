@@ -102,6 +102,76 @@
           "target": "~/public/pulpkit-ui/harvest.js"
         }
       ]
+    },
+    {
+      "name": "citrus-tabs",
+      "title": "Citrus Segment Tabs",
+      "description": "Accessible tabs with manual activation and a citrus rail.",
+      "type": "registry:file",
+      "files": [
+        {
+          "path": "citrus-tabs/citrus-tabs.js",
+          "type": "registry:file",
+          "target": "~/public/pulpkit-ui/citrus-tabs.js"
+        }
+      ],
+      "docs": "Load /pulpkit-ui/citrus-tabs.js as a deferred browser script. It registers <pulpkit-citrus-tabs>. The shared PulpKit core is optional; see https://brajesh31-dev.github.io/pulpkit-ui/citrus-tabs/."
+    },
+    {
+      "name": "orchard-combobox",
+      "title": "Orchard Combobox",
+      "description": "Searchable fruit selection with native form participation.",
+      "type": "registry:file",
+      "files": [
+        {
+          "path": "orchard-combobox/orchard-combobox.js",
+          "type": "registry:file",
+          "target": "~/public/pulpkit-ui/orchard-combobox.js"
+        }
+      ],
+      "docs": "Load /pulpkit-ui/orchard-combobox.js as a deferred browser script. It registers <pulpkit-orchard-combobox>. The shared PulpKit core is optional; see https://brajesh31-dev.github.io/pulpkit-ui/orchard-combobox/."
+    },
+    {
+      "name": "pectin-chips",
+      "title": "Pectin Chip List",
+      "description": "A multi-choice fruit tray using native checkboxes.",
+      "type": "registry:file",
+      "files": [
+        {
+          "path": "pectin-chips/pectin-chips.js",
+          "type": "registry:file",
+          "target": "~/public/pulpkit-ui/pectin-chips.js"
+        }
+      ],
+      "docs": "Load /pulpkit-ui/pectin-chips.js as a deferred browser script. It registers <pulpkit-pectin-chips>. The shared PulpKit core is optional; see https://brajesh31-dev.github.io/pulpkit-ui/pectin-chips/."
+    },
+    {
+      "name": "zest-choice",
+      "title": "Zest Segmented Choice",
+      "description": "A native radio group with a porcelain shuttle.",
+      "type": "registry:file",
+      "files": [
+        {
+          "path": "zest-choice/zest-choice.js",
+          "type": "registry:file",
+          "target": "~/public/pulpkit-ui/zest-choice.js"
+        }
+      ],
+      "docs": "Load /pulpkit-ui/zest-choice.js as a deferred browser script. It registers <pulpkit-zest-choice>. The shared PulpKit core is optional; see https://brajesh31-dev.github.io/pulpkit-ui/zest-choice/."
+    },
+    {
+      "name": "preserve-palette",
+      "title": "Preserve Palette",
+      "description": "A draft-and-commit palette with three glaze ratios.",
+      "type": "registry:file",
+      "files": [
+        {
+          "path": "preserve-palette/preserve-palette.js",
+          "type": "registry:file",
+          "target": "~/public/pulpkit-ui/preserve-palette.js"
+        }
+      ],
+      "docs": "Load /pulpkit-ui/preserve-palette.js as a deferred browser script. It registers <pulpkit-preserve-palette>. The shared PulpKit core is optional; see https://brajesh31-dev.github.io/pulpkit-ui/preserve-palette/."
     }
   ]
 }

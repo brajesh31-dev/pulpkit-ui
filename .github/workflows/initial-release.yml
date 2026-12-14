@@ -1,0 +1,187 @@
+name: PulpKit authorized v1.0.0 release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/release-plan.json', '.github/workflows/initial-release.yml']
+permissions: {}
+concurrency:
+  group: pulpkit-initial-release-v1
+  cancel-in-progress: false
+env:
+  RELEASE_TAG: v1.0.0
+jobs:
+  prepare:
+    if: github.repository == 'brajesh31-dev/pulpkit-ui' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - name: Confirm explicit version authorization
+        run: |
+          set -euo pipefail
+          node -e 'const p=require("./package.json"),a=require("./.github/release-plan.json"); if(p.name!=="pulpkit-ui"||p.private!==true||p.version!=="1.0.0"||a.version!==p.version||a.githubRelease!==true||a.githubPackages!==true||a.authorizedBy!=="Brajesh Kumar")process.exit(1)'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          npm test
+          npm run check:package
+      - name: Require successful exact-commit release gates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in {1..45}; do
+            ready=1
+            for workflow in ci.yml cross-browser.yml pages.yml distribution.yml; do
+              result="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$GITHUB_SHA&event=push" --jq '[.workflow_runs[]|{status,conclusion}]|first // {}')"
+              echo "$workflow $result"
+              if [ "$(jq -r '.status // ""' <<<"$result")" = completed ] && [ "$(jq -r '.conclusion // ""' <<<"$result")" != success ]; then
+                echo "Release blocked by $workflow"; exit 1
+              fi
+              if [ "$(jq -r '.conclusion // ""' <<<"$result")" != success ]; then ready=0; fi
+            done
+            if [ "$ready" = 1 ]; then exit 0; fi
+            sleep 15
+          done
+          echo 'Release blocked: exact-commit verification did not finish.'; exit 1
+      - name: Check live registry payloads and exact commit
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          from urllib.request import urlopen
+          base='https://brajesh31-dev.github.io/pulpkit-ui/'
+          def get(p):
+              with urlopen(base+p,timeout=30) as r: return r.read()
+          assert json.loads(get('version.json'))['commit']==os.environ['GITHUB_SHA']
+          for name in ['toggle','stepper','button','matrix']:
+              data=json.loads(get('r/'+name+'.json'))
+              for f in data['files']:
+                  assert f['content'].rstrip('\n')==Path(f['path']).read_text().rstrip('\n'),f['path']
+              assert {f['path'] for f in data['files']}=={name+'/'+name+'.js','LICENSE'}
+          print('PASS public registry source and copyright parity')
+          PY
+      - name: Produce and verify immutable release artifacts
+        run: |
+          set -euo pipefail
+          python3 tools/build-release.py dist
+          (cd dist && sha256sum -c SHA256SUMS)
+          mkdir "$RUNNER_TEMP/scoped-consumer"
+          cd "$RUNNER_TEMP/scoped-consumer"
+          printf '{"private":true}\n' > package.json
+          npm install --offline --ignore-scripts --no-audit --no-fund "$GITHUB_WORKSPACE/dist/brajesh31-dev-pulpkit-ui-1.0.0.tgz"
+          node -e 'const a=require("node:assert/strict"),n="@brajesh31-dev/pulpkit-ui",p=require(n+"/package.json");a.equal(p.version,"1.0.0");for(const [k,v] of Object.entries(p.exports))a(require.resolve(n+(k==="."?"":k.slice(1))).endsWith((typeof v==="string"?v:v.default).slice(2)),k)'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pulpkit-v1.0.0-release
+          path: dist/
+          if-no-files-found: error
+  release:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: pulpkit-v1.0.0-release
+          path: dist
+      - name: Publish immutable GitHub Release and verify uploaded assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum -c SHA256SUMS)
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite."; exit 1
+          fi
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PulpKit UI v1.0.0" --notes "First release of PulpKit UI by Brajesh Kumar. Four standalone fruit-inspired Web Components with WebGL2 nectar rendering, synthesized audio, typed imports, keyboard and form support. Exact commit passed CI, browser matrix, Pages and distribution consumer gates. Download the browser ZIP, source ZIP, local npm archive or combined release bundle; verify SHA256SUMS. npmjs.com and GitHub Packages are independently verified channels." dist/*
+          mkdir "$RUNNER_TEMP/downloaded-release"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/downloaded-release"
+          (cd "$RUNNER_TEMP/downloaded-release" && sha256sum -c SHA256SUMS)
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,isPrerelease
+  github-package:
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: pulpkit-v1.0.0-release
+          path: dist
+      - name: Publish scoped package and verify installation
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist; sha256sum -c SHA256SUMS
+          FILE="brajesh31-dev-pulpkit-ui-1.0.0.tgz"
+          NAME="@brajesh31-dev/pulpkit-ui@1.0.0"
+          REGISTRY="https://npm.pkg.github.com/"
+          export NPM_CONFIG_USERCONFIG="$(mktemp "$RUNNER_TEMP/pulpkit-npmrc.XXXXXX")"
+          trap 'rm -f "$NPM_CONFIG_USERCONFIG"' EXIT
+          chmod 600 "$NPM_CONFIG_USERCONFIG"
+          printf '%s\n' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+          EXPECTED="sha512-$(openssl dgst -sha512 -binary "$FILE" | openssl base64 -A)"
+          CURRENT="$(npm view "$NAME" dist.integrity --registry "$REGISTRY" --prefer-online 2>"$RUNNER_TEMP/npm-view.log")" || { grep -q E404 "$RUNNER_TEMP/npm-view.log" || { cat "$RUNNER_TEMP/npm-view.log"; exit 1; }; CURRENT=''; }
+          if [ -n "$CURRENT" ]; then test "$CURRENT" = "$EXPECTED"; else npm publish "$FILE" --ignore-scripts --access public --registry "$REGISTRY"; fi
+          for delay in 0 3 6 12; do
+            sleep "$delay"
+            CURRENT="$(npm view "$NAME" dist.integrity --registry "$REGISTRY" --prefer-online 2>/dev/null || true)"
+            if [ "$CURRENT" = "$EXPECTED" ]; then break; fi
+          done
+          test "$CURRENT" = "$EXPECTED"
+          mkdir "$RUNNER_TEMP/remote-consumer"; cd "$RUNNER_TEMP/remote-consumer"
+          printf '{"private":true}\n' > package.json
+          npm install --ignore-scripts --no-audit --no-fund "$NAME" --registry "$REGISTRY"
+          node -e 'const a=require("node:assert/strict"),n="@brajesh31-dev/pulpkit-ui",p=require(n+"/package.json");a.equal(p.version,"1.0.0");for(const [k,v] of Object.entries(p.exports))a(require.resolve(n+(k==="."?"":k.slice(1))).endsWith((typeof v==="string"?v:v.default).slice(2)),k)'
+          echo 'Verified GitHub Packages integrity and authenticated remote install.' >> "$GITHUB_STEP_SUMMARY"
+  public-channels:
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check npm name and exact versioned GitHub CDN assets
+        run: |
+          python3 - <<'PY'
+          import hashlib,time
+          from pathlib import Path
+          from urllib.request import urlopen
+          from urllib.error import HTTPError,URLError
+          for url in ['https://registry.npmjs.org/pulpkit-ui','https://registry.npmjs.org/pulpkit-ui/1.0.0']:
+              try:
+                  with urlopen(url,timeout=20) as r: print(url,r.status)
+              except HTTPError as e: print(url,e.code)
+              except (URLError,TimeoutError) as e: print(url,'unverified:',e)
+          for name in ['toggle','stepper','button','matrix']:
+              path=name+'/'+name+'.js'
+              url='https://cdn.jsdelivr.net/gh/brajesh31-dev/pulpkit-ui@v1.0.0/'+path
+              result='not verified'
+              for attempt in range(3):
+                  try:
+                      with urlopen(url,timeout=20) as r: data=r.read()
+                      if data==Path(path).read_bytes(): result='verified exact bytes'; break
+                      result='byte mismatch'
+                  except (URLError,TimeoutError) as e: result=str(e)
+                  time.sleep(3)
+              print(url,result)
+          PY

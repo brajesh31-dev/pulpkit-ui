@@ -89,6 +89,19 @@
         }
       ],
       "docs": "PulpKit UI Swatch matrix is a plain script that registers a custom element. Load /pulpkit-ui/matrix.js with a script tag (not a module), then use <pulpkit-matrix name=\"flavors\"></pulpkit-matrix>. Read el.selected (array of fruit keys) or el.value (comma-separated); listen for change. Works in forms with a name. More: https://brajesh31-dev.github.io/pulpkit-ui"
+    },
+    {
+      "name": "harvest",
+      "title": "Harvest Window",
+      "type": "registry:file",
+      "description": "An accessible pair of native sliders for an inclusive interval.",
+      "files": [
+        {
+          "path": "harvest/harvest.js",
+          "type": "registry:file",
+          "target": "~/public/pulpkit-ui/harvest.js"
+        }
+      ]
     }
   ]
 }

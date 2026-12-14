@@ -1,0 +1,3 @@
+# Compatibility
+
+PulpKit uses Custom Elements, Shadow DOM, Pointer Events, Canvas, Web Audio and (where present) WebGL2. The GPU nectar effect is optional; core control drawing and interactions have a 2D fallback. Form participation relies on ElementInternals. Browser-only code must be deferred during SSR. The original repository reports headless Chromium checks; a three-engine automated smoke workflow is now configured, but its actual run results are the acceptance evidence. Firefox and WebKit results are not equivalent to real-device Safari testing. Screen readers, physical devices, reduced-motion behavior and visual parity require separate verification.

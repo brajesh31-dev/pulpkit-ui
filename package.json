@@ -6,11 +6,26 @@
   "type": "module",
   "main": "./pulpkit-ui.js",
   "exports": {
-    ".": "./pulpkit-ui.js",
-    "./toggle": "./toggle/toggle.js",
-    "./stepper": "./stepper/stepper.js",
-    "./button": "./button/button.js",
-    "./matrix": "./matrix/matrix.js",
+    ".": {
+      "types": "./pulpkit-ui.d.ts",
+      "default": "./pulpkit-ui.js"
+    },
+    "./toggle": {
+      "types": "./toggle/toggle.d.ts",
+      "default": "./toggle/toggle.js"
+    },
+    "./stepper": {
+      "types": "./stepper/stepper.d.ts",
+      "default": "./stepper/stepper.js"
+    },
+    "./button": {
+      "types": "./button/button.d.ts",
+      "default": "./button/button.js"
+    },
+    "./matrix": {
+      "types": "./matrix/matrix.d.ts",
+      "default": "./matrix/matrix.js"
+    },
     "./core": "./core.js",
     "./package.json": "./package.json"
   },
@@ -29,7 +44,17 @@
     "button/button.js",
     "button/README.md",
     "matrix/matrix.js",
-    "matrix/README.md"
+    "matrix/README.md",
+    "pulpkit-ui.d.ts",
+    "types/elements.d.ts",
+    "toggle/toggle.d.ts",
+    "stepper/stepper.d.ts",
+    "button/button.d.ts",
+    "matrix/matrix.d.ts",
+    "docs/INSTALLATION.md",
+    "docs/COMPATIBILITY.md",
+    "docs/ACCESSIBILITY.md",
+    "docs/DISTRIBUTION.md"
   ],
   "sideEffects": true,
   "scripts": {
@@ -37,7 +62,9 @@
     "test": "node tools/build.mjs --check && node tools/docs.mjs --check && node tools/check-release.mjs",
     "test:browser": "node tools/test.mjs",
     "build:registry": "node tools/hosted-registry.mjs",
-    "prepack": "npm test"
+    "prepack": "npm test",
+    "check:package": "node tools/check-package.mjs",
+    "test:browser:cross": "python3 tools/check-browser.py"
   },
   "engines": {
     "node": ">=22"
@@ -65,5 +92,6 @@
   ],
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "types": "./pulpkit-ui.d.ts"
 }

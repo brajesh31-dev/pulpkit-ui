@@ -1,0 +1,36 @@
+name: PulpKit cross-browser verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install pinned browser tooling
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r tools/browser-dependencies/requirements.txt
+          .venv/bin/python -m playwright install --with-deps "$BROWSER"
+      - name: Verify gallery, component routes and APIs
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/pulpkit-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/gallery/ >/dev/null && break; sleep 1; done
+          .venv/bin/python tools/check-browser.py

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the project and preserve its license notices."
+title: "PulpKit UI"
+authors:
+  - family-names: Kumar
+    given-names: Brajesh
+repository-code: "https://github.com/brajesh31-dev/pulpkit-ui"
+license: MIT
+version: "0.1.0"

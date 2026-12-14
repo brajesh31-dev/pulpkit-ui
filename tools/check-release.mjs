@@ -9,7 +9,7 @@ assert.deepEqual(registry.items.map(x=>x.name).sort(), [...ids].sort());
 assert.equal(pkg.name, 'pulpkit-ui');
 assert.equal(pkg.license,'MIT');
 assert.match(read('LICENSE'), /MIT License/);
-for (const target of Object.values(pkg.exports)) assert(existsSync(new URL('../'+target,import.meta.url)),target);
+for (const entry of Object.values(pkg.exports)) for (const target of typeof entry==='string' ? [entry] : Object.values(entry)) assert(existsSync(new URL('../'+target,import.meta.url)),target);
 for (const p of pkg.files) assert(existsSync(new URL('../'+p,import.meta.url)),p);
 for (const id of ids) {
   const p = id+'/'+id+'.js';
@@ -17,6 +17,7 @@ for (const id of ids) {
   assert(read(id+'/index.html').includes(id+'.js'));
   assert(registry.items.find(x=>x.name===id).files.some(f=>f.path===p));
   assert(pkg.files.includes(p));
+  assert(read(p).includes(read('LICENSE').trim()), 'Missing standalone copyright notice: '+p);
 }
 for (const p of ['core.js','pulpkit-ui.js',...ids.flatMap(id=>[id+'/'+id+'.js','src/elements/'+id+'.js'])]) {
   const result = spawnSync(process.execPath,['--check',new URL('../'+p,import.meta.url).pathname],{stdio:'inherit'});

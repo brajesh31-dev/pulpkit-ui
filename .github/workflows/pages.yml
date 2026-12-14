@@ -17,6 +17,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
       - run: npm test
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
       - name: Stage tracked public files only
@@ -24,8 +28,8 @@ jobs:
           python3 - <<'PY'
           import subprocess, shutil, pathlib, json
           root=pathlib.Path.cwd(); stage=root/'_pages'; stage.mkdir()
-          dirs={'art','button','gallery','making-of','matrix','skills','stepper','toggle'}
-          files={'.nojekyll','index.html','core.js','pulpkit-ui.js','registry.json','llms.txt','LICENSE','README.md','CHANGELOG.md'}
+          dirs={'art','button','gallery','making-of','matrix','skills','stepper','toggle','docs','types'}
+          files={'.nojekyll','index.html','core.js','pulpkit-ui.js','registry.json','llms.txt','LICENSE','README.md','CHANGELOG.md','pulpkit-ui.d.ts'}
           for name in subprocess.check_output(['git','ls-files','-z']).decode().split('\0'):
               if name not in files and name.split('/')[0] not in dirs: continue
               src=root/name; dst=stage/name

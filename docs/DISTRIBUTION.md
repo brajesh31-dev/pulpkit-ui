@@ -1,0 +1,3 @@
+# Distribution
+
+The private 0.1.0 manifest is a development candidate. GitHub Pages provides a moving preview. `npm pack` provides a local archive. The hosted registry is generated from checked-in component scripts and includes MIT license text. Stable release gates include verified browser results, exact candidate checksums, redistribution rights, package identity and authenticated registry access. GitHub Releases, npm, GitHub Packages, jsDelivr, UNPKG and esm.sh must be validated independently. A working local install does not prove publication; a working Pages asset URL does not prove registry installer compatibility.

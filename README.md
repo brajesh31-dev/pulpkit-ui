@@ -104,6 +104,10 @@ The standalone control files in `toggle/`, `stepper/`, `button/` and `matrix/` a
 - **Single-file payload.** Photographed WebP fruit sprites make each file 210 to 630 KB; load only the controls you need.
 - **Checked in headless Chromium** with real mouse, touch and keyboard events at 390 px width. Not yet tried in Safari or Firefox, on a real phone, or with a screen reader.
 
+## Release and installation status
+
+The GitHub Pages site is a development preview. The repository now has a private `0.1.0` npm candidate, typed browser entry points, CI and hosted registry generation. No public npm publication is claimed. See [installation](docs/INSTALLATION.md), [compatibility](docs/COMPATIBILITY.md), [release status](docs/RELEASE-STATUS.md) and the [engineering roadmap](docs/ROADMAP.md).
+
 ## License
 
 See [LICENSE](LICENSE) for redistribution terms. The macro fruit sprites and concept studies in `making-of/` were generated specifically for this project.

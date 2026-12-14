@@ -1,0 +1,3 @@
+# Testing
+
+`npm test` checks generated files, structure, package exports, syntax and license delivery. `npm run check:package` creates a local archive, installs it offline in an isolated consumer and resolves each exported path. Run a local HTTP server and `npm run test:browser` for the existing Chromium touch and keyboard suite. The cross-browser workflow runs a separate Playwright smoke script against Chromium, Firefox and WebKit; this checks registration, responsive routes, programmatic API and form submission but not full touch physics or visual parity. CI conclusions, logs and exact commit identifiers are the authoritative verification records.

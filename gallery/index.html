@@ -38,6 +38,10 @@
   .mini .pill { padding: 4px 11px; font-size: 12px; }
   .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
   .acts .pill { padding: 4px 12px; font-size: 12.5px; }
+  .preview-shelf { margin: 32px auto 0; max-width: 1020px; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+  .preview-shelf h2 { margin: 0 0 4px; font-size: 18px; }
+  .preview-shelf p { margin: 0 0 10px; }
+  .preview-shelf ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
   .note { margin: 40px auto 0; max-width: 680px; text-align: center; color: var(--mute); font-size: 13.5px; line-height: 1.5; }
   .note code { font: 12px ui-monospace, monospace; padding: 1px 5px; border-radius: 5px; background: var(--card); border: 1px solid var(--line); }
 </style>
@@ -52,7 +56,15 @@
       <a class="pill" href="https://github.com/brajesh31-dev" target="_blank" rel="noopener">Brajesh Kumar on GitHub <span aria-hidden="true">&#8599;</span></a>
     </p>
   </header>
-  <main class="grid" id="grid"></main>
+  <main class="grid" id="grid" aria-label="Released control demos"></main>
+  <aside class="preview-shelf" aria-labelledby="preview-title">
+    <h2 id="preview-title">Mainline previews</h2>
+    <p>Try new controls on their own pages. These previews are not part of the v1.0.2 release.</p>
+    <ul role="list">
+      <li><a class="pill" href="../harvest/">Harvest Window · interval</a></li>
+      <li><a class="pill" href="../peel-radio/">Peel Radio Rail · single choice</a></li>
+    </ul>
+  </aside>
   <p class="note">Swipe downward or sideways to drop cleaved halves off-screen. Easter egg: swipe <strong>upward</strong> through any fruit to launch only that fruit into hang-time, then keep your finger down across multiple floating pieces for Double, Triple, Quad, Penta and Hexa combos. Sound plays after your first gesture; <code>PulpKit.Sound.on = false</code> turns it off.</p>
 </div>
 <script src="../toggle/toggle.js"></script>

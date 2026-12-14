@@ -1,0 +1,110 @@
+name: Publish PulpKit gallery packages to GitHub
+on:
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: Published PulpKit GitHub release tag
+        type: string
+        required: true
+      publish:
+        description: Publish the verified archives instead of only preparing them
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: pulpkit-gallery-packages
+  cancel-in-progress: false
+env:
+  RELEASE_TAG: ${{ inputs.version_tag }}
+  REGISTRY: https://npm.pkg.github.com/
+jobs:
+  build:
+    if: github.repository == 'brajesh31-dev/pulpkit-ui' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Verify the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" --jq 'select(.draft == false and .prerelease == false and .published_at != null) | .tag_name' | grep -Fx "$RELEASE_TAG"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - name: Pack and verify each archive offline
+        run: |
+          set -euo pipefail
+          test "v$(node -p "require('./package.json').version")" = "$RELEASE_TAG"
+          npm test
+          node tools/pack-gallery-components.mjs --out gallery-dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: gallery-registry-candidate
+          path: gallery-dist
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: inputs.publish == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com/
+          scope: '@brajesh31-dev'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: gallery-registry-candidate
+          path: gallery-dist
+      - name: Verify, publish only missing versions, and verify the GitHub registry
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {readFileSync} from 'node:fs';
+          import {spawnSync} from 'node:child_process';
+          const registry=process.env.REGISTRY;
+          assert.equal(registry,'https://npm.pkg.github.com/');
+          const parts=['citrus-tabs','orchard-combobox','pectin-chips','zest-choice','preserve-palette'];
+          const data=JSON.parse(readFileSync('gallery-dist/gallery-components.json','utf8'));
+          assert.deepEqual(data.map(item=>item.name),parts.map(part=>'@brajesh31-dev/pulpkit-ui-'+part));
+          for(const item of data){
+            assert.match(item.version,/^\d+\.\d+\.\d+$/);
+            assert.match(item.archive,/^brajesh31-dev-pulpkit-ui-[a-z0-9-]+-\d+\.\d+\.\d+\.tgz$/);
+            const archive='gallery-dist/'+item.archive;
+            assert.equal(createHash('sha256').update(readFileSync(archive)).digest('hex'),item.sha256);
+          }
+          const command=(...args)=>spawnSync('npm',[...args,'--registry='+registry],{encoding:'utf8'});
+          function integrity(item){
+            const result=command('view',item.name+'@'+item.version,'dist.integrity','--json');
+            if(result.status===0 && result.stdout.trim()) return JSON.parse(result.stdout);
+            if(result.status===0 || /\bE404\b/.test(result.stderr||'')) return null;
+            throw Error('GitHub Packages metadata query failed for '+item.name+': '+result.status);
+          }
+          const existing=data.map(integrity);
+          for(const [i,item] of data.entries()) if(existing[i]!==null) assert.equal(existing[i],item.integrity,item.name+' already exists at different bytes');
+          for(const [i,item] of data.entries()){
+            if(existing[i]===null){
+              const result=command('publish','gallery-dist/'+item.archive,'--ignore-scripts');
+              assert.equal(result.status,0,'GitHub Packages publication failed for '+item.name);
+            }
+            assert.equal(integrity(item),item.integrity,item.name+' registry integrity mismatch');
+            console.log('Verified '+item.name+'@'+item.version+' on GitHub Packages');
+          }
+          JS

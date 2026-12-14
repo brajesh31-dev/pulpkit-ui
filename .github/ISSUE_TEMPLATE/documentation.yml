@@ -1,0 +1,21 @@
+name: Documentation
+description: Report a broken link, misleading example, or missing explanation
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Documentation page and heading
+      placeholder: docs/INSTALLATION.md — Registry installation
+    validations:
+      required: true
+  - type: textarea
+    id: finding
+    attributes:
+      label: What did you try, and what should the guide explain?
+      description: If a command is involved, include the exact command and safe output.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Release version or Git commit, if known

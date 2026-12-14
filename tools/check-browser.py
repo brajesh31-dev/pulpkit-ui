@@ -6,7 +6,8 @@ base = os.getenv("PULPKIT_BASE", "http://127.0.0.1:8000/").rstrip("/") + "/"
 engine = os.getenv("BROWSER", "chromium")
 ids = ["toggle", "stepper", "button", "matrix"]
 with sync_playwright() as pw:
-    browser = getattr(pw, engine).launch()
+    executable = os.getenv("PULPKIT_CHROMIUM_EXECUTABLE") if engine == "chromium" else None
+    browser = getattr(pw, engine).launch(**({"executable_path": executable} if executable else {}))
     try:
         page = browser.new_page(viewport={"width": 390, "height": 900})
         errors = []
@@ -117,7 +118,47 @@ with sync_playwright() as pw:
         }""")
         assert result == {"payload":",".join(map(str,values)),"disabled":True,"reset":[25,75],"runtime":"undefined","animation":"0s"}, result
         harvest.close()
+        peel = browser.new_page(viewport={"width": 390, "height": 800}, has_touch=True, reduced_motion="reduce")
+        peel.on("pageerror", lambda exc: errors.append(str(exc)))
+        response = peel.goto(base + "peel-radio/", wait_until="load")
+        assert response and response.ok
+        tag = "pulpkit-peel-radio"
+        peel.wait_for_function("(tag) => !!customElements.get(tag)", arg=tag)
+        rail = peel.locator(tag)
+        default = rail.get_by_role("radio", name="Golden Yuzu")
+        orange = rail.get_by_role("radio", name="Blood Orange")
+        assert default.is_checked()
+        peel.evaluate("""() => {
+          window.peelEvents = [];
+          const rail = document.querySelector('pulpkit-peel-radio');
+          for (const type of ['input','change']) rail.addEventListener(type, e => {
+            peelEvents.push([type, e.detail.value, e.detail.previousValue]);
+          });
+        }""")
+        default.focus()
+        default.press("ArrowRight")
+        assert orange.is_checked()
+        assert peel.evaluate("peelEvents") == [["input","orange","yuzu"],["change","orange","yuzu"]]
+        assert peel.eval_on_selector("#tasting", "f => new FormData(f).get('citrus')") == "orange"
+        orange.press("End")
+        assert rail.get_by_role("radio", name="Finger Lime").is_checked()
+        peel.locator("pulpkit-peel-radio .face").first.tap()
+        assert default.is_checked()
+        assert rail.locator("[data-pulse]").count() == 0
+        result = rail.evaluate("""el => {
+          const f = el.closest('form');
+          el.setAttribute('disabled','');
+          const omitted = !new FormData(f).has('citrus');
+          el.removeAttribute('disabled');
+          el.value = '';
+          const required = !el.checkValidity();
+          f.reset();
+          return { omitted, required, reset: el.value, payload: new FormData(f).get('citrus') };
+        }""")
+        assert result == {"omitted":True,"required":True,"reset":"yuzu","payload":"yuzu"}, result
+        assert peel.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        peel.close()
         assert not errors, errors
-        print(engine, "nine gallery/demo/embed routes, component API and form smoke tests passed")
+        print(engine, "gallery, standalone and embed routes, component API and form smoke tests passed")
     finally:
         browser.close()

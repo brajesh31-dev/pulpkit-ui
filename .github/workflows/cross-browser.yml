@@ -22,9 +22,7 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
         run: |
-          python3 -m venv .venv
-          .venv/bin/pip install -r tools/browser-dependencies/requirements.txt
-          .venv/bin/python -m playwright install --with-deps "$BROWSER"
+          bash tools/install-browser-tests.sh "$BROWSER"
       - name: Verify gallery, component routes and APIs
         env:
           BROWSER: ${{ matrix.browser }}

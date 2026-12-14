@@ -1,0 +1,34 @@
+{
+  "name": "@brajesh31-dev/pulpkit-ui-zest-choice",
+  "version": "1.0.0",
+  "description": "Form-associated PulpKit segmented radio choice with porcelain shuttle motion.",
+  "type": "module",
+  "main": "./zest-choice.js",
+  "types": "./zest-choice.d.ts",
+  "exports": {
+    ".": {
+      "types": "./zest-choice.d.ts",
+      "default": "./zest-choice.js"
+    }
+  },
+  "sideEffects": true,
+  "files": [
+    "zest-choice.js",
+    "zest-choice.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "author": "Brajesh Kumar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/pulpkit-ui.git",
+    "directory": "zest-choice"
+  },
+  "keywords": [
+    "web-components",
+    "radio",
+    "pulpkit-ui",
+    "accessibility"
+  ]
+}

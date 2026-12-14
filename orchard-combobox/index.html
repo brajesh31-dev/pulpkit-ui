@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Search and choose fruit with Orchard Combobox, an accessible PulpKit UI component by Brajesh Kumar.">
+<title>Orchard Combobox | PulpKit UI</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at 47% 0,#fff7e0,transparent 58%),#ebe2d7;color:#37291f;font:1rem/1.55 system-ui,sans-serif}
+  main{width:min(calc(100% - 1.6rem),44rem);margin:2.5rem auto}
+  h1{font:700 clamp(2.2rem,6vw,3.8rem)/1.06 Georgia,serif;margin:.3em 0}
+  a{color:#793b30} a:focus-visible,button:focus-visible{outline:3px solid #254957;outline-offset:3px}
+  .sample{border:1px solid #c9b6a3;border-radius:1.25rem;padding:clamp(.8rem,3vw,1.45rem);background:#f7f1e8;box-shadow:0 1rem 2rem #76513b22}
+  .actions{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin-top:.8rem}
+  button{font:inherit;padding:.38rem .7rem;border:1px solid #ad8d75;border-radius:.6rem;background:#fff9f1;color:#403023}
+  output{display:block;min-height:1.65rem;margin-top:.65rem}
+</style>
+<script defer src="../core.js"></script>
+<script defer src="./orchard-combobox.js"></script>
+</head>
+<body>
+<main>
+  <nav aria-label="Breadcrumb"><a href="../">PulpKit UI</a> / <a href="../gallery/#orchard-combobox">Gallery</a></nav>
+  <h1>Orchard Combobox</h1>
+  <p>Type a fruit name or tasting note to narrow the orchard. Use the arrow keys to review matches and Enter to pick one. Escape returns to the last confirmed fruit.</p>
+  <form class="sample" id="orchard">
+    <pulpkit-orchard-combobox name="fruit" label="Choose an orchard fruit" placeholder="Try citrus, green, or fig" required></pulpkit-orchard-combobox>
+    <div class="actions">
+      <button type="submit">Confirm fruit</button>
+      <button type="reset">Reset</button>
+      <button type="button" id="sound" aria-pressed="true">Sound on</button>
+    </div>
+    <output id="result" aria-live="polite">No fruit selected.</output>
+  </form>
+</main>
+<script>
+  customElements.whenDefined('pulpkit-orchard-combobox').then(() => {
+    const form=document.getElementById('orchard');
+    const control=form.querySelector('pulpkit-orchard-combobox');
+    const result=document.getElementById('result');
+    const soundButton=document.getElementById('sound');
+    const label=()=>control.options.find(option=>option.value===control.value)?.label;
+    control.addEventListener('change',()=>{result.textContent=label() ? label()+' selected.' : 'No fruit selected.';});
+    form.addEventListener('reset',()=>{result.textContent='No fruit selected.';});
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      if (new FormData(form).get('fruit')) result.textContent=label()+' confirmed.';
+    });
+    function reflectSound(){
+      const available=Boolean(window.PulpKit?.Sound);
+      const on=available && window.PulpKit.Sound.on;
+      soundButton.disabled=!available;
+      soundButton.textContent=!available ? 'Sound unavailable' : on ? 'Sound on' : 'Sound off';
+      soundButton.setAttribute('aria-pressed',String(on));
+    }
+    soundButton.addEventListener('click',()=>{window.PulpKit.Sound.toggle();reflectSound();});
+    reflectSound();
+  });
+</script>
+</body>
+</html>

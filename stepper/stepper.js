@@ -2973,7 +2973,7 @@ const HOST_CSS = `
   :host(:focus-visible:not([data-pointer])) {
     box-shadow: 0 0 0 2.5px #1C1815, 0 0 0 5px #F1EAE0;
   }
-  :host([disabled]) {
+  :host([disabled]), :host([data-form-disabled]) {
     opacity: 0.55;
     pointer-events: none;
   }
@@ -2992,6 +2992,7 @@ class FruitElement extends HTMLElement {
     this._demo = null;
     this._stage = null;
     this._mounted = false;
+    this._formDisabled = false;
   }
 
   connectedCallback() {
@@ -3008,6 +3009,7 @@ class FruitElement extends HTMLElement {
     this._demo = this._createDemo(this._stage, { width: 640, height: 360, dpr, audio: Sound });
     this._bindEvents();
     this._syncFromAttrs();
+    this._syncDisabled();
     this._demo.render();
     _live.add(this);
     _ensureLoop();
@@ -3021,6 +3023,24 @@ class FruitElement extends HTMLElement {
     this._demo = null;
   }
 
+  _isDisabled() {
+    return this.hasAttribute('disabled') || this._formDisabled;
+  }
+
+  _syncDisabled() {
+    this.setAttribute('aria-disabled', String(this._isDisabled()));
+    this.toggleAttribute('data-form-disabled', this._formDisabled && !this.hasAttribute('disabled'));
+  }
+
+  formDisabledCallback(disabled) {
+    this._formDisabled = disabled;
+    this._syncDisabled();
+  }
+
+  formResetCallback() {
+    if (this._demo) this._syncFromAttrs();
+  }
+
   _mapPoint(e) {
     const r = this._demo.wrap.getBoundingClientRect();
     return {
@@ -3032,7 +3052,7 @@ class FruitElement extends HTMLElement {
   _bindEvents() {
     const wrap = this._demo.wrap;
     const onDown = (e) => {
-      if (this.hasAttribute('disabled')) return;
+      if (this._isDisabled()) return;
       this.setAttribute('data-pointer', '');
       Sound.unlock();
       if (e.pointerId != null && wrap.setPointerCapture) {
@@ -3043,7 +3063,7 @@ class FruitElement extends HTMLElement {
       this._onPointerDown?.(p, e);
     };
     const onMove = (e) => {
-      if (this.hasAttribute('disabled')) return;
+      if (this._isDisabled()) return;
       const p = this._mapPoint(e);
       this._demo.pointerMove(p.x, p.y);
       this._onPointerMove?.(p, e);
@@ -3053,10 +3073,10 @@ class FruitElement extends HTMLElement {
         try { wrap.releasePointerCapture(e.pointerId); } catch {}
       }
       this._demo.pointerUp();
-      this._onPointerUp?.(e);
+      if (!this._isDisabled()) this._onPointerUp?.(e);
     };
     const onKey = (e) => {
-      if (this.hasAttribute('disabled')) return;
+      if (this._isDisabled()) return;
       this.removeAttribute('data-pointer');
       Sound.unlock();
       this._onKeyDown?.(e);
@@ -3806,6 +3826,7 @@ class FruitStepperElement extends FruitElement {
   }
 
   attributeChangedCallback(name, _oldVal, newVal) {
+    if (name === 'disabled') { this._syncDisabled(); return; }
     if (!this._demo) return;
     if (name === 'label') this.setAttribute('aria-label', newVal || 'Berry stepper');
     else if (name === 'auto-refill') this._demo.autoRefill = newVal !== null;
@@ -3930,9 +3951,10 @@ class FruitStepperElement extends FruitElement {
     }
   }
 
-  get value() { return this._demo ? this._demo.activeCount : (Number(this.getAttribute('value')) || 0); }
+  get value() { return this._demo ? this._demo.activeCount : Math.max(0, Math.min(5, Math.round(Number(this.getAttribute('value')) || 0))); }
   set value(v) {
     const clamped = Math.max(0, Math.min(5, Math.round(Number(v) || 0)));
+    if (!this._demo) { this.setAttribute('value', String(clamped)); return; }
     this._setQuiet(clamped);
   }
 

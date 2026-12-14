@@ -29,6 +29,27 @@ with sync_playwright() as pw:
           return {toggle:t.checked,stepper:s.value,button:b.confirmed,matrix:m.value,form:data};
         }""")
         assert result == {"toggle": True, "stepper": 3, "button": True, "matrix": "bloodOrange,fig", "form": {"t": "on", "s": "3", "m": "bloodOrange,fig"}}, result
+        regression = page.evaluate("""() => {
+          const f=document.createElement('form');
+          f.innerHTML='<fieldset><pulpkit-toggle name="t" checked></pulpkit-toggle><pulpkit-stepper name="s" value="2"></pulpkit-stepper><pulpkit-matrix name="m" value="fig"></pulpkit-matrix></fieldset>';
+          document.body.append(f);
+          const t=f.querySelector('pulpkit-toggle'), s=f.querySelector('pulpkit-stepper'), m=f.querySelector('pulpkit-matrix');
+          t.toggle(); s.value=4; m.selected=['kiwi']; const changed=[t.checked,s.value,m.value]; f.reset();
+          const reset=[t.checked,s.value,m.value];
+          const fieldset=f.querySelector('fieldset'); fieldset.disabled=true;
+          const disabled=[t,s,m].every(e=>e.getAttribute('aria-disabled')==='true');
+          const before=s.value; s.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));
+          const blocked=s.value===before && new FormData(f).entries().next().done;
+          fieldset.disabled=false;
+          const enabled=[t,s,m].every(e=>e.getAttribute('aria-disabled')==='false');
+          f.remove();
+          const preS=document.createElement('pulpkit-stepper'), preM=document.createElement('pulpkit-matrix');
+          preS.value=4; preM.selected=['fig','kiwi'];
+          document.body.append(preS,preM);
+          const pre=[preS.value,preM.value]; preS.remove(); preM.remove();
+          return {changed,reset,disabled,blocked,enabled,pre};
+        }""")
+        assert regression == {"changed":[False,4,"kiwi"],"reset":[True,2,"fig"],"disabled":True,"blocked":True,"enabled":True,"pre":[4,"kiwi,fig"]}, regression
         assert not errors, errors
         print(engine, "nine gallery/demo/embed routes, component API and form smoke tests passed")
     finally:

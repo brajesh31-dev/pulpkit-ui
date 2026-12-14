@@ -612,6 +612,7 @@ class FruitToggleElement extends FruitElement {
   }
 
   attributeChangedCallback(name, _oldVal, newVal) {
+    if (name === 'disabled') { this._syncDisabled(); return; }
     if (!this._demo) return;
     if (name === 'label') this.setAttribute('aria-label', newVal || 'Chop toggle');
     else if (name === 'fruit' && newVal) this._demo.setFruit(newVal);

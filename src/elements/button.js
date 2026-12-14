@@ -772,6 +772,7 @@ class FruitButtonElement extends FruitElement {
   }
 
   attributeChangedCallback(name, _oldVal, newVal) {
+    if (name === 'disabled') { this._syncDisabled(); return; }
     if (!this._demo) return;
     if (name === 'label') this.setAttribute('aria-label', newVal || 'Confirm');
     else if (name === 'confirmed') {

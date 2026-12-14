@@ -685,6 +685,7 @@ class FruitMatrixElement extends FruitElement {
   }
 
   attributeChangedCallback(name, _oldVal, newVal) {
+    if (name === 'disabled') { this._syncDisabled(); return; }
     if (!this._demo) return;
     if (name === 'label') this.setAttribute('aria-label', newVal || 'Fruit swatch matrix');
     else if (name === 'auto-refill') this._demo.autoRefill = newVal !== null;
@@ -791,11 +792,19 @@ class FruitMatrixElement extends FruitElement {
     }
   }
 
-  get selected() { return this._currentKeys(); }
-  set selected(arr) { this._setSelectedQuiet(Array.isArray(arr) ? arr : []); }
+  get selected() {
+    if (this._demo) return this._currentKeys();
+    const raw = new Set((this.getAttribute('value') || '').split(',').map(s => s.trim()));
+    return ['bloodOrange', 'yuzu', 'kiwi', 'strawberry', 'fig', 'watermelon'].filter(k => raw.has(k));
+  }
+  set selected(arr) {
+    const keys = Array.isArray(arr) ? arr : [];
+    if (!this._demo) { this.setAttribute('value', keys.join(',')); return; }
+    this._setSelectedQuiet(keys);
+  }
 
-  get value() { return this._currentKeys().join(','); }
-  set value(v) { this._setSelectedQuiet(String(v || '').split(',').map((s) => s.trim()).filter(Boolean)); }
+  get value() { return this.selected.join(','); }
+  set value(v) { this.selected = String(v || '').split(',').map(s => s.trim()).filter(Boolean); }
 
   toggleFruit(key) {
     const d = this._demo;

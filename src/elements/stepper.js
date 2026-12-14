@@ -651,6 +651,7 @@ class FruitStepperElement extends FruitElement {
   }
 
   attributeChangedCallback(name, _oldVal, newVal) {
+    if (name === 'disabled') { this._syncDisabled(); return; }
     if (!this._demo) return;
     if (name === 'label') this.setAttribute('aria-label', newVal || 'Berry stepper');
     else if (name === 'auto-refill') this._demo.autoRefill = newVal !== null;
@@ -775,9 +776,10 @@ class FruitStepperElement extends FruitElement {
     }
   }
 
-  get value() { return this._demo ? this._demo.activeCount : (Number(this.getAttribute('value')) || 0); }
+  get value() { return this._demo ? this._demo.activeCount : Math.max(0, Math.min(5, Math.round(Number(this.getAttribute('value')) || 0))); }
   set value(v) {
     const clamped = Math.max(0, Math.min(5, Math.round(Number(v) || 0)));
+    if (!this._demo) { this.setAttribute('value', String(clamped)); return; }
     this._setQuiet(clamped);
   }
 

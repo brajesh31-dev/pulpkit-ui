@@ -28,11 +28,11 @@ jobs:
           python3 - <<'PY'
           import subprocess, shutil, pathlib, json
           root=pathlib.Path.cwd(); stage=root/'_pages'; stage.mkdir()
-          dirs={'harvest','peel-radio','citrus-tabs','art','button','gallery','making-of','matrix','skills','stepper','toggle','docs','types'}
+          dirs={'harvest','peel-radio','citrus-tabs','orchard-combobox','art','button','gallery','making-of','matrix','skills','stepper','toggle','docs','types'}
           files={'.nojekyll','index.html','core.js','pulpkit-ui.js','registry.json','llms.txt','LICENSE','README.md','CHANGELOG.md','pulpkit-ui.d.ts'}
           for name in subprocess.check_output(['git','ls-files','-z']).decode().split('\0'):
               if name not in files and name.split('/')[0] not in dirs: continue
-              if name.endswith('/element.js') or name in {'peel-radio/package.json','citrus-tabs/package.json'}: continue
+              if name.endswith('/element.js') or name in {'peel-radio/package.json','citrus-tabs/package.json','orchard-combobox/package.json'}: continue
               src=root/name; dst=stage/name
               assert src.is_file() and not src.is_symlink(),name
               dst.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(src,dst)
@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           base="${PAGE_URL%/}"
-          for path in '' gallery/ toggle/ stepper/ button/ matrix/ harvest/ peel-radio/ peel-radio/peel-radio.js citrus-tabs/ citrus-tabs/citrus-tabs.js LICENSE registry.json r/toggle.json r/stepper.json r/button.json r/matrix.json r/harvest.json; do
+          for path in '' gallery/ toggle/ stepper/ button/ matrix/ harvest/ peel-radio/ peel-radio/peel-radio.js citrus-tabs/ citrus-tabs/citrus-tabs.js orchard-combobox/ orchard-combobox/orchard-combobox.js LICENSE registry.json r/toggle.json r/stepper.json r/button.json r/matrix.json r/harvest.json; do
             curl -fsSL --retry 5 "$base/$path" -o /dev/null
           done
           curl -fsSL --retry 5 "$base/version.json" | python3 -c 'import json,os,sys; assert json.load(sys.stdin)["commit"]==os.environ["GITHUB_SHA"]'

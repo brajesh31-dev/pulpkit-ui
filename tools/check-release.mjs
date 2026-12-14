@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
-const read = p => readFileSync(new URL('../'+p, import.meta.url), 'utf8');
+const sourceUrl = p => new URL('../'+p, import.meta.url);
+const read = p => readFileSync(sourceUrl(p), 'utf8');
 const pkg = JSON.parse(read('package.json'));
 const registry = JSON.parse(read('registry.json'));
 const ids = ['toggle','stepper','button','matrix'];
@@ -23,8 +24,13 @@ for (const id of ids) {
 assert(pkg.files.includes('harvest/harvest.js'));
 assert(read('harvest/harvest.js').includes(read('LICENSE').trim()));
 assert(read('harvest/index.html').includes('harvest.js'));
-for (const p of ['harvest/harvest.js','core.js','pulpkit-ui.js',...ids.flatMap(id=>[id+'/'+id+'.js','src/elements/'+id+'.js'])]) {
-  const result = spawnSync(process.execPath,['--check',new URL('../'+p,import.meta.url).pathname],{stdio:'inherit'});
+const authoredSources = ids.map(id => {
+  const local = `${id}/element.js`;
+  return existsSync(sourceUrl(local)) ? local : `src/elements/${id}.js`;
+});
+const bundles = ids.map(id => `${id}/${id}.js`);
+for (const p of ['harvest/harvest.js','core.js','pulpkit-ui.js',...bundles,...authoredSources]) {
+  const result = spawnSync(process.execPath,['--check',sourceUrl(p).pathname],{stdio:'inherit'});
   assert.equal(result.status,0,p);
 }
 console.log('Release structure, component registrations, package exports and syntax verified');

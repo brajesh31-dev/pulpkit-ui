@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           base="${PAGE_URL%/}"
-          for path in '' gallery/ toggle/ stepper/ button/ matrix/ harvest/ peel-radio/ peel-radio/peel-radio.js citrus-tabs/ citrus-tabs/citrus-tabs.js orchard-combobox/ orchard-combobox/orchard-combobox.js pectin-chips/ pectin-chips/pectin-chips.js zest-choice/ zest-choice/zest-choice.js preserve-palette/ preserve-palette/preserve-palette.js LICENSE registry.json r/toggle.json r/stepper.json r/button.json r/matrix.json r/harvest.json; do
+          for path in '' gallery/ toggle/ stepper/ button/ matrix/ harvest/ peel-radio/ peel-radio/peel-radio.js citrus-tabs/ citrus-tabs/citrus-tabs.js orchard-combobox/ orchard-combobox/orchard-combobox.js pectin-chips/ pectin-chips/pectin-chips.js zest-choice/ zest-choice/zest-choice.js preserve-palette/ preserve-palette/preserve-palette.js LICENSE registry.json r/toggle.json r/stepper.json r/button.json r/matrix.json r/harvest.json r/citrus-tabs.json r/orchard-combobox.json r/pectin-chips.json r/zest-choice.json r/preserve-palette.json; do
             curl -fsSL --retry 5 "$base/$path" -o /dev/null
           done
           curl -fsSL --retry 5 "$base/version.json" | python3 -c 'import json,os,sys; assert json.load(sys.stdin)["commit"]==os.environ["GITHUB_SHA"]'

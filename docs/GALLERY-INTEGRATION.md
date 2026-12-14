@@ -18,7 +18,7 @@ Consult the individual component README for property types, reset defaults, and 
 
 A form-associated component is usable without fruit artwork or sound. Test keyboard selection, accessible names and number units, disabled state, native form submission, and reset before adding custom visuals. Use real input events for authoring a draft preview and committed events for work that changes stored values.
 
-The optional shared PulpKit core enables foley subject to the existing mute preference. A gallery card may use the shared liquid renderer after a commit. No application should depend on a scene finishing before it records a value. Reduced-motion and forced-color users still receive value text, committed status and keyboard focus.
+The optional shared PulpKit core enables foley subject to the existing mute preference. The five new gallery cards use a short, CSS-only liquid accent after a commit, avoiding GPU-scene initialization for these interactions. The original four still use their existing graphics. No application should depend on a scene finishing before it records a value. Reduced-motion and forced-color users still receive value text, committed status and keyboard focus.
 
 ## Verify a release
 

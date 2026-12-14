@@ -1,0 +1,34 @@
+name: Preview performance
+description: Report slow startup, delayed controls, or scrolling problems
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Exact gallery or standalone URL
+      placeholder: Include the gallery anchor if the problem affects one component.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, operating system, device, and approximate viewport
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: When is the slowdown visible?
+      options:
+        - First load
+        - Scrolling to a card
+        - Interacting with a card
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and expected behavior
+      description: Mention motion settings or whether the issue only happens after a reload. Share no private data.
+    validations:
+      required: true

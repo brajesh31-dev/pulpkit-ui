@@ -43,6 +43,8 @@ Drive an interaction frame by frame with `look.mjs`:
 node look.mjs http://localhost:8000/toggle/ pulpkit-toggle out.png "0.1:el.toggle()" "0,0.12,0.28,0.55,1.0"
 ```
 
+The capture helper accepts only PulpKit methods (`toggle`, `burst`, `reset`, `clear`) and supported properties (`checked`, `value`, `confirmed`, `selected`) with JSON values. It does not evaluate arbitrary JavaScript.
+
 Check the sheet for clean 3D spherical-cap separation, glossy translucent nectar edges (no muddy opaque paint), crisp shadows, and nothing clipped unexpectedly at the frame border.
 
 ## 4. Wire it in

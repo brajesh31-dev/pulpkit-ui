@@ -1,0 +1,94 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "pulpkit-ui",
+  "homepage": "https://brajesh31-dev.github.io/pulpkit-ui",
+  "items": [
+    {
+      "name": "toggle",
+      "type": "registry:file",
+      "title": "PulpKit UI Chop toggle",
+      "description": "A binary switch whose thumb is a macro-photographed fruit resting in a matte alabaster track. Swipe through it to cleave the fruit in 3D, splash viscous nectar across the ceramic, and flip the switch; swipe upward to launch the halves into mid-air for continuous multi-piece combos. One file of about 480 KB with its WebGL2 nectar engine, foley sound and fruit sprites inside it, no dependencies, defines <pulpkit-toggle>.",
+      "categories": [
+        "toggle",
+        "switch",
+        "fruit",
+        "webgl",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "toggle/toggle.js",
+          "type": "registry:file",
+          "target": "~/public/pulpkit-ui/toggle.js"
+        }
+      ],
+      "docs": "PulpKit UI Chop toggle is a plain script that registers a custom element. Load /pulpkit-ui/toggle.js with a script tag (not a module), then use <pulpkit-toggle label=\"Ambient mode\"></pulpkit-toggle>. Read el.checked and listen for change. Works in forms with a name. More: https://brajesh31-dev.github.io/pulpkit-ui"
+    },
+    {
+      "name": "stepper",
+      "type": "registry:file",
+      "title": "PulpKit UI Berry stepper",
+      "description": "A five-step segmented stepper rail holding five macro-photographed strawberries. Sweep across one to five berries in a single stroke to cleave them, reveal their glossy ruby hearts and splash crimson nectar across the porcelain; swipe upward to launch caps into mid-air combos. One file of about 210 KB with its WebGL2 nectar engine, foley sound and fruit sprites inside it, no dependencies, defines <pulpkit-stepper>.",
+      "categories": [
+        "stepper",
+        "slider",
+        "input",
+        "fruit",
+        "webgl",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "stepper/stepper.js",
+          "type": "registry:file",
+          "target": "~/public/pulpkit-ui/stepper.js"
+        }
+      ],
+      "docs": "PulpKit UI Berry stepper is a plain script that registers a custom element. Load /pulpkit-ui/stepper.js with a script tag (not a module), then use <pulpkit-stepper value=\"0\" label=\"Intensity\"></pulpkit-stepper>. Read el.value (0–5); it fires input while sweeping and change when the stroke ends. Works in forms with a name. More: https://brajesh31-dev.github.io/pulpkit-ui"
+    },
+    {
+      "name": "button",
+      "type": "registry:file",
+      "title": "PulpKit UI Burst pedestal",
+      "description": "A press-to-confirm pedestal cradling a macro-photographed Black Mission Fig. Hold for 0.66 seconds to compress the fig and fill its 360° wine-plum rim until it erupts in a radial hydraulic burst and lights a checkmark; or slash upward through the fig for mid-air combos. One file of about 220 KB with its WebGL2 nectar engine, foley sound and fruit sprites inside it, no dependencies, defines <pulpkit-button>.",
+      "categories": [
+        "button",
+        "confirm",
+        "hold",
+        "fruit",
+        "webgl",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "button/button.js",
+          "type": "registry:file",
+          "target": "~/public/pulpkit-ui/button.js"
+        }
+      ],
+      "docs": "PulpKit UI Burst pedestal is a plain script that registers a custom element. Load /pulpkit-ui/button.js with a script tag (not a module), then use <pulpkit-button label=\"Confirm publish\"></pulpkit-button>. Listen for confirm (and reset). el.confirmed reflects the state; el.burst() and el.reset() drive it from code. More: https://brajesh31-dev.github.io/pulpkit-ui"
+    },
+    {
+      "name": "matrix",
+      "type": "registry:file",
+      "title": "PulpKit UI Swatch matrix",
+      "description": "A 3×2 multi-select palette cradling all six photographed studio fruits (Blood Orange, Yuzu, Kiwi, Strawberry, Fig, Watermelon). Sweep through any combination in one continuous stroke to mix translucent nectar pigments on the GPU, tap any cleaved well to deselect it, or swipe upward for multi-color mid-air combos. One file of about 630 KB with its WebGL2 nectar engine, foley sound and fruit sprites inside it, no dependencies, defines <pulpkit-matrix>.",
+      "categories": [
+        "checkbox",
+        "selection",
+        "palette",
+        "fruit",
+        "webgl",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "matrix/matrix.js",
+          "type": "registry:file",
+          "target": "~/public/pulpkit-ui/matrix.js"
+        }
+      ],
+      "docs": "PulpKit UI Swatch matrix is a plain script that registers a custom element. Load /pulpkit-ui/matrix.js with a script tag (not a module), then use <pulpkit-matrix name=\"flavors\"></pulpkit-matrix>. Read el.selected (array of fruit keys) or el.value (comma-separated); listen for change. Works in forms with a name. More: https://brajesh31-dev.github.io/pulpkit-ui"
+    }
+  ]
+}

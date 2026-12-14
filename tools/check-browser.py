@@ -181,6 +181,31 @@ with sync_playwright() as pw:
         assert tabs.locator("pulpkit-citrus-tabs [data-transition]").count() == 0
         assert tabs.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         tabs.close()
+        orchard = browser.new_page(viewport={"width": 390, "height": 820}, has_touch=True, reduced_motion="reduce")
+        orchard.on("pageerror", lambda exc: errors.append(str(exc)))
+        response = orchard.goto(base + "gallery/#orchard-combobox", wait_until="load")
+        assert response and response.ok
+        card = orchard.locator("#orchard-combobox")
+        query = card.get_by_role("combobox", name="Find an orchard fruit")
+        query.fill("green")
+        assert card.get_by_role("option").count() == 1
+        query.press("ArrowDown")
+        query.press("Enter")
+        assert card.locator("output").inner_text() == "Fuzzy Kiwi selected"
+        assert card.locator(".fruit-cut").get_attribute("src").endswith("/art/kiwi-cut.webp")
+        assert card.locator(".orchard-nectar").count() == 0
+        card.get_by_role("button", name="Reset").tap()
+        assert card.locator("output").inner_text() == "No fruit selected"
+        assert orchard.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        card.get_by_role("link", name="Docs", exact=True).click()
+        orchard.wait_for_url("**/orchard-combobox/")
+        query = orchard.get_by_role("combobox", name="Choose an orchard fruit")
+        query.fill("fig")
+        query.press("ArrowDown")
+        query.press("Enter")
+        orchard.get_by_role("button", name="Confirm fruit").click()
+        assert orchard.locator("#result").inner_text() == "Black Mission Fig confirmed."
+        orchard.close()
         assert not errors, errors
         print(engine, "gallery, standalone and embed routes, component API and form smoke tests passed")
     finally:

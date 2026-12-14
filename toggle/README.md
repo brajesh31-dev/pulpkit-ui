@@ -17,7 +17,7 @@ python3 -m http.server 8000     # from the repo folder
 
 ## Use it
 
-`toggle.js` is the whole control: one file of about 480 KB with the WebGL2 nectar engine, Web Audio foley and photographed fruit sprites inside it, and no dependencies.
+`toggle.js` is the whole control: one file of about 490 KB with the WebGL2 nectar engine, Web Audio foley and photographed fruit sprites inside it, and no dependencies.
 
 ```html
 <script src="toggle.js"></script>

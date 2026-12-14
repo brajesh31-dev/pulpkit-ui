@@ -50,6 +50,49 @@ with sync_playwright() as pw:
           return {changed,reset,disabled,blocked,enabled,pre};
         }""")
         assert regression == {"changed":[False,4,"kiwi"],"reset":[True,2,"fig"],"disabled":True,"blocked":True,"enabled":True,"pre":[4,"kiwi,fig"]}, regression
+        cancelled = page.evaluate("""() => {
+          const pick = name => document.querySelector('pulpkit-' + name);
+          const t = pick('toggle'), s = pick('stepper'), b = pick('button'), m = pick('matrix');
+          const send = (el, type, x, y, pointerId = 41) => {
+            const d = el._demo, r = d.wrap.getBoundingClientRect();
+            d.wrap.dispatchEvent(new PointerEvent(type, {
+              bubbles: true, composed: true, pointerType: 'touch', isPrimary: true, pointerId,
+              clientX: r.left + x * r.width / d.width, clientY: r.top + y * r.height / d.height
+            }));
+          };
+          const cancel = (el, x, y) => {
+            send(el, 'pointerdown', x, y);
+            send(el, 'pointerup', x, y, 42); // Ignore release from another contact.
+            send(el, 'pointercancel', x, y);
+            send(el, 'pointerup', x, y); // A late release must not commit the canceled tap.
+          };
+          t.checked = false; s.value = 0; m.selected = ['fig'];
+          b.burst(); // Make the confirmed fig and its tap target immediately ready.
+          const observed = [];
+          for (const [el, type] of [[t,'change'],[s,'input'],[s,'change'],[m,'input'],[m,'change'],[b,'reset']]) {
+            el.addEventListener(type, () => observed.push(type));
+          }
+          const free = m._demo.cells.find(cell => !cell.selected);
+          const selected = m._demo.cells.find(cell => cell.selected);
+          cancel(t, t._demo.cx, t._demo.cy);
+          cancel(s, s._demo.slots[0].x, s._demo.slots[0].y);
+          cancel(m, free.x, free.y);
+          cancel(m, selected.x, selected.y);
+          cancel(b, b._demo.cx, b._demo.cy);
+          const retained = {toggle:t.checked, stepper:s.value, matrix:m.value, button:b.confirmed, events:[...observed]};
+          send(b, 'pointerdown', b._demo.cx, b._demo.cy);
+          send(b, 'pointerup', b._demo.cx, b._demo.cy);
+          const committed = !b.confirmed && observed.includes('reset');
+          b._demo.entryProg = 1; b._demo.entryDelay = 0;
+          send(b, 'pointerdown', b._demo.cx, b._demo.cy);
+          const wasHolding = b._demo.holding;
+          b.setAttribute('disabled', '');
+          const holdCancelled = wasHolding && !b._demo.holding;
+          b.removeAttribute('disabled');
+          return {retained, committed, holdCancelled};
+        }""")
+        assert cancelled == {"retained":{"toggle":False,"stepper":0,"matrix":"fig","button":True,"events":[]},
+                             "committed":True,"holdCancelled":True}, cancelled
         assert not errors, errors
         print(engine, "nine gallery/demo/embed routes, component API and form smoke tests passed")
     finally:

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Canceling a touch gesture no longer commits a tap or resets an already confirmed button. A control disabled mid-gesture stops its active stroke.
+
 ## 1.0.0
 
 First stable distribution candidate for all four fruit-inspired Web Components.

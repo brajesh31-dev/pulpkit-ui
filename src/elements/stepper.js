@@ -731,6 +731,12 @@ class FruitStepperElement extends FruitElement {
     this._syncValue(true, false);
   }
 
+  _onPointerCancel() {
+    this._downPt = null;
+    this._moved = 0;
+    this._changedOnStroke = false;
+  }
+
   _onPointerUp() {
     const d = this._demo;
     if (this._changedOnStroke) {

@@ -133,9 +133,9 @@ class FigPedestal {
     }
   }
 
-  pointerUp() {
+  pointerUp(commit = true) {
     this.engine.endStroke();
-    if (this._tappedConfirmed && !this.isSwiping) {
+    if (commit && this._tappedConfirmed && !this.isSwiping) {
       this.resetPedestal();
     }
     this._tappedConfirmed = false;

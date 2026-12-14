@@ -3028,7 +3028,9 @@ class FruitElement extends HTMLElement {
   }
 
   _syncDisabled() {
-    this.setAttribute('aria-disabled', String(this._isDisabled()));
+    const disabled = this._isDisabled();
+    if (disabled) this._cancelGesture?.();
+    this.setAttribute('aria-disabled', String(disabled));
     this.toggleAttribute('data-form-disabled', this._formDisabled && !this.hasAttribute('disabled'));
   }
 
@@ -3051,8 +3053,10 @@ class FruitElement extends HTMLElement {
 
   _bindEvents() {
     const wrap = this._demo.wrap;
+    let activePointer = null;
     const onDown = (e) => {
-      if (this._isDisabled()) return;
+      if (this._isDisabled() || activePointer !== null || e.button !== 0 || !e.isPrimary) return;
+      activePointer = e.pointerId;
       this.setAttribute('data-pointer', '');
       Sound.unlock();
       if (e.pointerId != null && wrap.setPointerCapture) {
@@ -3063,18 +3067,25 @@ class FruitElement extends HTMLElement {
       this._onPointerDown?.(p, e);
     };
     const onMove = (e) => {
-      if (this._isDisabled()) return;
+      if (this._isDisabled() || (activePointer !== null && e.pointerId !== activePointer)) return;
       const p = this._mapPoint(e);
       this._demo.pointerMove(p.x, p.y);
       this._onPointerMove?.(p, e);
     };
-    const onUp = (e) => {
-      if (e.pointerId != null && wrap.hasPointerCapture?.(e.pointerId)) {
-        try { wrap.releasePointerCapture(e.pointerId); } catch {}
+    const finish = (commit, e) => {
+      if (activePointer === null || (e && e.pointerId !== activePointer)) return;
+      const pointer = activePointer;
+      activePointer = null;
+      if (wrap.hasPointerCapture?.(pointer)) {
+        try { wrap.releasePointerCapture(pointer); } catch {}
       }
-      this._demo.pointerUp();
-      if (!this._isDisabled()) this._onPointerUp?.(e);
+      this._demo.pointerUp(commit);
+      if (commit) this._onPointerUp?.(e);
+      else this._onPointerCancel?.();
     };
+    const onUp = (e) => finish(!this._isDisabled(), e);
+    const onCancel = (e) => finish(false, e);
+    this._cancelGesture = () => finish(false);
     const onKey = (e) => {
       if (this._isDisabled()) return;
       this.removeAttribute('data-pointer');
@@ -3086,14 +3097,18 @@ class FruitElement extends HTMLElement {
     wrap.addEventListener('pointerdown', onDown);
     wrap.addEventListener('pointermove', onMove);
     wrap.addEventListener('pointerup', onUp);
-    wrap.addEventListener('pointercancel', onUp);
+    wrap.addEventListener('pointercancel', onCancel);
+    wrap.addEventListener('lostpointercapture', onCancel);
     this.addEventListener('keydown', onKey);
     this.addEventListener('blur', onBlur);
     this._unbind = () => {
+      this._cancelGesture();
+      this._cancelGesture = null;
       wrap.removeEventListener('pointerdown', onDown);
       wrap.removeEventListener('pointermove', onMove);
       wrap.removeEventListener('pointerup', onUp);
-      wrap.removeEventListener('pointercancel', onUp);
+      wrap.removeEventListener('pointercancel', onCancel);
+      wrap.removeEventListener('lostpointercapture', onCancel);
       this.removeEventListener('keydown', onKey);
       this.removeEventListener('blur', onBlur);
     };
@@ -3327,10 +3342,10 @@ class FruitMatrix {
     this._checkMatrixChops(seg);
   }
 
-  pointerUp() {
+  pointerUp(commit = true) {
     this.engine.endStroke();
     // Short tap on an already-selected well cleanly toggles/deselects just that single swatch!
-    if (!this.movedFar) {
+    if (commit && !this.movedFar) {
       for (const cell of this.cells) {
         if (cell.selected && Math.hypot(this.downX - cell.x, this.downY - cell.y) <= this.wellR) {
           cell.selected = false;
@@ -3945,6 +3960,12 @@ class FruitMatrixElement extends FruitElement {
   _onPointerMove(p) {
     if (this._downPt) this._moved = Math.max(this._moved, Math.hypot(p.x - this._downPt.x, p.y - this._downPt.y));
     this._syncSelection(false);
+  }
+
+  _onPointerCancel() {
+    this._downPt = null;
+    this._moved = 0;
+    this._changedOnStroke = false;
   }
 
   _onPointerUp() {

@@ -7,7 +7,7 @@
       "name": "toggle",
       "type": "registry:file",
       "title": "PulpKit UI Chop toggle",
-      "description": "A binary switch whose thumb is a macro-photographed fruit resting in a matte alabaster track. Swipe through it to cleave the fruit in 3D, splash viscous nectar across the ceramic, and flip the switch; swipe upward to launch the halves into mid-air for continuous multi-piece combos. One file of about 480 KB with its WebGL2 nectar engine, foley sound and fruit sprites inside it, no dependencies, defines <pulpkit-toggle>.",
+      "description": "A binary switch whose thumb is a macro-photographed fruit resting in a matte alabaster track. Swipe through it to cleave the fruit in 3D, splash viscous nectar across the ceramic, and flip the switch; swipe upward to launch the halves into mid-air for continuous multi-piece combos. One file of about 490 KB with its WebGL2 nectar engine, foley sound and fruit sprites inside it, no dependencies, defines <pulpkit-toggle>.",
       "categories": [
         "toggle",
         "switch",

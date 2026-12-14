@@ -678,6 +678,12 @@ class FruitToggleElement extends FruitElement {
     this._checkChanged();
   }
 
+  _onPointerCancel() {
+    this._downPt = null;
+    this._moved = 0;
+    this._choppedOnStroke = false;
+  }
+
   _onPointerUp() {
     this._checkChanged();
     const d = this._demo;

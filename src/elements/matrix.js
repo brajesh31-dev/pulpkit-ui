@@ -132,10 +132,10 @@ class FruitMatrix {
     this._checkMatrixChops(seg);
   }
 
-  pointerUp() {
+  pointerUp(commit = true) {
     this.engine.endStroke();
     // Short tap on an already-selected well cleanly toggles/deselects just that single swatch!
-    if (!this.movedFar) {
+    if (commit && !this.movedFar) {
       for (const cell of this.cells) {
         if (cell.selected && Math.hypot(this.downX - cell.x, this.downY - cell.y) <= this.wellR) {
           cell.selected = false;
@@ -750,6 +750,12 @@ class FruitMatrixElement extends FruitElement {
   _onPointerMove(p) {
     if (this._downPt) this._moved = Math.max(this._moved, Math.hypot(p.x - this._downPt.x, p.y - this._downPt.y));
     this._syncSelection(false);
+  }
+
+  _onPointerCancel() {
+    this._downPt = null;
+    this._moved = 0;
+    this._changedOnStroke = false;
   }
 
   _onPointerUp() {

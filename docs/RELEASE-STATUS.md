@@ -2,12 +2,19 @@
 
 Baseline: initial commit b3887c607aea0da0b8a4b66dbd6d538f1afbe919. Four components, existing standalone bundles, twelve fruit WebP sprites, five concept images and existing Chromium regression tooling. No GitHub Releases were listed at baseline.
 
-The private 1.0.0 candidate is not a published npm version. CI, Pages and registry acceptance depend on actual successful workflow runs and live endpoint checks. The maintainer confirmed on December 14, 2026 that all source code and artwork are his own work. The MIT license now lists Brajesh Kumar as the sole copyright holder; its full terms remain required in redistribution. This ownership declaration is self-reported, not independently verified.
+The checked-in application manifest is private. GitHub Releases and GitHub Packages have distributed 1.0.0; public npm is a separate, unverified channel. The maintainer confirmed on December 14, 2026 that all source code and artwork are his own work. The MIT license now lists Brajesh Kumar as the sole copyright holder; its full terms remain required in redistribution. This ownership declaration is self-reported, not independently verified.
 
 ## Automated verification infrastructure
 
 The repository now has CI, local archive installation checks, a three-engine Playwright matrix, Pages deployment and an explicitly gated GitHub Release workflow. Candidate archives are CI artifacts, not public registry publications. Check the latest Actions run for the exact commit before promoting a candidate. Do not infer success from workflow configuration alone.
 
-## 1.0.0 authorization
+## 1.0.0 publication evidence
 
-The maintainer requested publication of PulpKit UI following CelRift-UI's distribution model. The release plan targets 1.0.0. Only successful exact-commit gates and remote verification establish publication. GitHub package visibility and npm trusted publishing are independent of GitHub release authorization.
+- [Release and downloadable archives](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.0), including source ZIP, browser ZIP, scoped and unscoped tarballs, release kit and SHA-256 checksums. The workflow downloaded the release attachments and verified the checksums.
+- [Authorized release workflow](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49187422093) checked the exact release commit, public Pages deployment, hosted shadcn file parity, and the scoped GitHub Packages install. The compatibility workflow exercised npm, pnpm, Yarn, Bun and a local shadcn registry consumer.
+- The source audit checked all four authored control paths, 12 source WebPs and all 24 embedded copies. All bundles carried the complete MIT notice. A React/Vite production fixture bundled the four components; React SSR produced their tags with custom-element registration deferred. Those checks do not establish assistive-technology, motion-preference or framework runtime coverage.
+- Public npm and its versioned CDN consumers are not confirmed. See [distribution](DISTRIBUTION.md) for the difference between a repository-backed CDN and a public registry-backed CDN.
+
+## Follow-up regression
+
+A canceled pointer gesture must stop its stroke without committing a tap. The new cross-browser case covers touch cancellation, an unrelated pointer release, a delayed release after cancellation, normal button reset, and ending a hold when a control becomes disabled.

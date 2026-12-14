@@ -158,6 +158,29 @@ with sync_playwright() as pw:
         assert result == {"omitted":True,"required":True,"reset":"yuzu","payload":"yuzu"}, result
         assert peel.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         peel.close()
+        tabs = browser.new_page(viewport={"width": 390, "height": 800}, has_touch=True, reduced_motion="reduce")
+        tabs.on("pageerror", lambda exc: errors.append(str(exc)))
+        response = tabs.goto(base + "citrus-tabs/", wait_until="load")
+        assert response and response.ok
+        tabs.wait_for_function("Boolean(customElements.get('pulpkit-citrus-tabs'))")
+        rail = tabs.get_by_role("tablist", name="Citrus press stages")
+        rind = rail.get_by_role("tab", name="Rind")
+        press = rail.get_by_role("tab", name="Press")
+        assert rind.get_attribute("aria-selected") == "true"
+        rind.focus()
+        rind.press("ArrowRight")
+        assert press.evaluate("tab => tab.getRootNode().activeElement === tab")
+        assert rind.get_attribute("aria-selected") == "true"
+        press.press("Enter")
+        assert press.get_attribute("aria-selected") == "true"
+        panel = tabs.get_by_role("tabpanel", name="Press")
+        assert panel.is_visible() and tabs.get_by_role("heading", name="Slow press").is_visible()
+        assert tabs.get_by_role("tabpanel").count() == 1
+        rail.get_by_role("tab", name="Finish").tap()
+        assert tabs.get_by_role("tabpanel", name="Finish").is_visible()
+        assert tabs.locator("pulpkit-citrus-tabs [data-transition]").count() == 0
+        assert tabs.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        tabs.close()
         assert not errors, errors
         print(engine, "gallery, standalone and embed routes, component API and form smoke tests passed")
     finally:

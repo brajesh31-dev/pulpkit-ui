@@ -1,6 +1,6 @@
 {
   "name": "pulpkit-ui",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "private": true,
   "description": "Fruit-inspired animated Web Components with WebGL2 nectar physics and Web Audio foley, maintained by Brajesh Kumar.",
   "type": "module",
@@ -35,6 +35,26 @@
     "./peel-radio": {
       "types": "./peel-radio/peel-radio.d.ts",
       "default": "./peel-radio/peel-radio.js"
+    },
+    "./citrus-tabs": {
+      "types": "./citrus-tabs/citrus-tabs.d.ts",
+      "default": "./citrus-tabs/citrus-tabs.js"
+    },
+    "./orchard-combobox": {
+      "types": "./orchard-combobox/orchard-combobox.d.ts",
+      "default": "./orchard-combobox/orchard-combobox.js"
+    },
+    "./pectin-chips": {
+      "types": "./pectin-chips/pectin-chips.d.ts",
+      "default": "./pectin-chips/pectin-chips.js"
+    },
+    "./zest-choice": {
+      "types": "./zest-choice/zest-choice.d.ts",
+      "default": "./zest-choice/zest-choice.js"
+    },
+    "./preserve-palette": {
+      "types": "./preserve-palette/preserve-palette.d.ts",
+      "default": "./preserve-palette/preserve-palette.js"
     }
   },
   "files": [
@@ -68,7 +88,29 @@
     "harvest/README.md",
     "peel-radio/peel-radio.js",
     "peel-radio/peel-radio.d.ts",
-    "peel-radio/README.md"
+    "peel-radio/README.md",
+    "citrus-tabs/citrus-tabs.js",
+    "citrus-tabs/citrus-tabs.d.ts",
+    "citrus-tabs/LICENSE",
+    "citrus-tabs/README.md",
+    "orchard-combobox/orchard-combobox.js",
+    "orchard-combobox/orchard-combobox.d.ts",
+    "orchard-combobox/LICENSE",
+    "orchard-combobox/README.md",
+    "pectin-chips/pectin-chips.js",
+    "pectin-chips/pectin-chips.d.ts",
+    "pectin-chips/LICENSE",
+    "pectin-chips/README.md",
+    "zest-choice/zest-choice.js",
+    "zest-choice/zest-choice.d.ts",
+    "zest-choice/LICENSE",
+    "zest-choice/README.md",
+    "preserve-palette/preserve-palette.js",
+    "preserve-palette/preserve-palette.d.ts",
+    "preserve-palette/LICENSE",
+    "preserve-palette/README.md",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "sideEffects": true,
   "scripts": {
@@ -78,7 +120,8 @@
     "build:registry": "node tools/hosted-registry.mjs",
     "prepack": "npm test",
     "check:package": "node tools/check-package.mjs",
-    "test:browser:cross": "python3 tools/check-browser.py"
+    "test:browser:cross": "python3 tools/check-browser.py",
+    "check:gallery-packages": "node tools/pack-gallery-components.mjs"
   },
   "engines": {
     "node": ">=22"

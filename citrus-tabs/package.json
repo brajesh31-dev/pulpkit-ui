@@ -1,0 +1,34 @@
+{
+  "name": "@brajesh31-dev/pulpkit-ui-citrus-tabs",
+  "version": "1.0.0",
+  "description": "Accessible manual-activation tabs with porcelain and citrus choreography from PulpKit UI.",
+  "type": "module",
+  "main": "./citrus-tabs.js",
+  "types": "./citrus-tabs.d.ts",
+  "exports": {
+    ".": {
+      "types": "./citrus-tabs.d.ts",
+      "default": "./citrus-tabs.js"
+    }
+  },
+  "sideEffects": true,
+  "files": [
+    "citrus-tabs.js",
+    "citrus-tabs.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "author": "Brajesh Kumar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/pulpkit-ui.git",
+    "directory": "citrus-tabs"
+  },
+  "keywords": [
+    "web-components",
+    "tabs",
+    "pulpkit-ui",
+    "accessibility"
+  ]
+}

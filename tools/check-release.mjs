@@ -9,6 +9,7 @@ assert.deepEqual(registry.items.map(x=>x.name).sort(), [...ids].sort());
 assert.equal(pkg.name, 'pulpkit-ui');
 assert.equal(pkg.license,'MIT');
 assert.match(read('LICENSE'), /MIT License/);
+assert.deepEqual(read('LICENSE').match(/^Copyright .*$/gm), ['Copyright (c) 2026 Brajesh Kumar']);
 for (const entry of Object.values(pkg.exports)) for (const target of typeof entry==='string' ? [entry] : Object.values(entry)) assert(existsSync(new URL('../'+target,import.meta.url)),target);
 for (const p of pkg.files) assert(existsSync(new URL('../'+p,import.meta.url)),p);
 for (const id of ids) {

@@ -18,9 +18,14 @@ with sync_playwright() as pw:
             expected = ids if route == "gallery/" else [route.split("/")[0]]
             for name in expected:
                 tag = "pulpkit-" + name
+                if route == "gallery/":
+                    page.locator(f'.piece[data-c="{name}"]').scroll_into_view_if_needed()
                 page.wait_for_function("(tag) => !!customElements.get(tag) && !!document.querySelector(tag)?.shadowRoot", arg=tag)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), route
         page.goto(base + "gallery/", wait_until="load")
+        for name in ids:
+            page.locator(f'.piece[data-c="{name}"]').scroll_into_view_if_needed()
+            page.wait_for_function("(tag) => !!document.querySelector(tag)?.shadowRoot", arg="pulpkit-"+name)
         result = page.evaluate("""() => {
           const t=document.querySelector('pulpkit-toggle'), s=document.querySelector('pulpkit-stepper'),
             b=document.querySelector('pulpkit-button'), m=document.querySelector('pulpkit-matrix');
@@ -271,6 +276,13 @@ with sync_playwright() as pw:
         card.get_by_role("radio", name="Intense").click()
         assert card.locator("output").inner_text() == "Intense setting"
         assert lightweight.evaluate("window.galleryContexts") == 0
+        assert lightweight.locator("pulpkit-toggle,pulpkit-stepper,pulpkit-button,pulpkit-matrix").count() == 0
+        original = lightweight.locator('.piece[data-c="toggle"]')
+        original.scroll_into_view_if_needed()
+        lightweight.wait_for_function("!!document.querySelector('pulpkit-toggle')?.shadowRoot")
+        lightweight.wait_for_function("window.PulpKit.paused === false")
+        card.scroll_into_view_if_needed()
+        lightweight.wait_for_function("window.PulpKit.paused === true")
         lightweight.close()
         assert not errors, errors
         print(engine, "gallery, standalone and embed routes, component API and form smoke tests passed")

@@ -68,7 +68,8 @@
   .orchard-still-life p { font-size: 12.5px; color: #59453c; }
   .orchard-still-life img[hidden] { display: none; }
   .orchard-nectar { position: absolute; inset: 0; z-index: -1; pointer-events: none; mix-blend-mode: multiply; }
-  .orchard-nectar canvas { display: block; width: 100% !important; height: 100% !important; }
+  .orchard-nectar i { position:absolute; left:var(--x); top:var(--y); width:var(--dot); height:calc(var(--dot) * .61); border-radius:72% 42% 62% 44%; background:radial-gradient(ellipse at 26% 28%,var(--light),var(--nectar) 72%); opacity:0; animation:nectar-dot .56s ease-out both; animation-delay:var(--delay); }
+  @keyframes nectar-dot { 0% { opacity:.65;transform:translate(-50%,-50%) scale(.18); } 35% { opacity:.64; } 68% { opacity:.3; } 100% { opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--twist)) scale(.8); } }
   @media (prefers-reduced-motion:reduce),(forced-colors:active) { .orchard-nectar { display: none; } }
   .pectin-still-life { position:relative; isolation:isolate; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:8px; margin-bottom:.55rem; border-radius:15px; background:radial-gradient(ellipse at 40% 0%,#fffdf7,#e7d8c7); box-shadow:inset 0 1px #fff,inset 0 -1px #986d5448; overflow:hidden; }
   .pectin-still-life .preview-raised-fruit { justify-self:center; max-width:62px; }
@@ -224,42 +225,29 @@ for (const it of ITEMS) {
       ],
     },
   ];
+  // A CSS-only contact accent avoids compiling another GPU scene on input.
+  let activeContact = null;
   function galleryContact(surface,fruitKey,relativeX,relativeY) {
-    const noop = () => {};
-    const kit = window.PulpKit;
-    const fruit = kit?.FRUITS?.[fruitKey];
-    if (!fruit || matchMedia('(forced-colors:active)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches || !kit.PulpKitLiquidEngine) return noop;
-    const layer = document.createElement('div');
-    layer.className = 'orchard-nectar';
+    const noop=()=>{};
+    const fruit=window.PulpKit?.FRUITS?.[fruitKey];
+    if(!fruit||matchMedia('(forced-colors:active)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches) return noop;
+    activeContact?.();
+    const layer=document.createElement('div');
+    layer.className='orchard-nectar';
     layer.setAttribute('aria-hidden','true');
+    layer.style.setProperty('--x',relativeX*100+'%');
+    layer.style.setProperty('--y',relativeY*100+'%');
+    layer.style.setProperty('--light',fruit.liquidLight);
+    layer.style.setProperty('--nectar',fruit.liquidMid);
+    for(const [dx,dy,size,rotate,delay] of [[0,1,25,0,0],[-19,7,12,12,18],[22,-16,10,-23,15],[-9,-22,7,8,43],[33,9,8,-18,27],[-34,-8,7,18,40]]) {
+      const drop=document.createElement('i');
+      for(const [key,value] of [['--dx',dx+'px'],['--dy',dy+'px'],['--dot',size+'px'],['--twist',rotate+'deg'],['--delay',delay+'ms']]) drop.style.setProperty(key,value);
+      layer.append(drop);
+    }
+    const stop=()=>{clearTimeout(timer);layer.remove();if(activeContact===stop)activeContact=null;};
+    const timer=setTimeout(stop,650);
+    activeContact=stop;
     surface.prepend(layer);
-    const height = Math.max(100,Math.min(210,Math.round(410 * surface.clientHeight / Math.max(1,surface.clientWidth))));
-    let engine, frame, start, last;
-    const stop = () => {
-      cancelAnimationFrame(frame);
-      engine?.glEngine?.dispose?.();
-      layer.remove();
-      engine = null;
-    };
-    try {
-      engine = new kit.PulpKitLiquidEngine(layer,{width:410,height,dpr:1});
-      const x = 410 * relativeX, y = height * relativeY;
-      engine.spawnContactKiss(x,y,46,fruit,.92);
-      engine.spawnContactKiss(x+13,y-7,24,fruit,.48);
-    } catch { stop(); return noop; }
-    const render = now => {
-      start ??= now;
-      const age = now - start;
-      if (!layer.isConnected || !engine || age >= 740 || matchMedia('(prefers-reduced-motion: reduce)').matches) { stop(); return; }
-      try {
-        engine.step(last == null ? 1/60 : Math.min((now-last)/1000,.034));
-        engine.beginRender(); engine.endRender();
-      } catch { stop(); return; }
-      last = now;
-      layer.style.opacity = String(.86 * (1-Math.max(0,age-360)/380));
-      frame = requestAnimationFrame(render);
-    };
-    frame=requestAnimationFrame(render);
     return stop;
   }
   const orchardPhotos = {orange:'bloodOrange',yuzu:'yuzu',kiwi:'kiwi',berry:'strawberry',fig:'fig',melon:'watermelon'};
@@ -314,7 +302,7 @@ for (const it of ITEMS) {
           image.className=layer;
           image.src=new URL('../art/'+file,location.href).href;
           image.alt='';
-          image.width=62; image.height=62; image.loading='lazy';
+          image.width=62; image.height=62; image.loading='lazy'; image.decoding='async';
           fruit.append(image);
         }
         wells.set(option.value,fruit);
@@ -415,6 +403,7 @@ for (const it of ITEMS) {
       <div class="acts"><a class="pill" href="../${control.id}/">Docs</a><button class="pill" type="button" data-copy="install">Copy install</button><button class="pill" type="button" data-copy="prompt">Copy a prompt</button></div>`;
     const el = document.createElement(control.tag);
     el.setAttribute('label',control.label);
+    if(control.id==='citrus-tabs') el.setAttribute('data-gallery-lightweight','');
     const mount = card.querySelector('[data-mount]');
     const custom = control.mount?.(card,el,mount);
     if (!custom) el.setAttribute('active',control.initial);
@@ -437,6 +426,7 @@ for (const it of ITEMS) {
         image.className = layer;
         image.src = new URL('../art/' + file,location.href).href;
         image.alt = '';
+        image.decoding = 'async';
         image.width = 96;
         image.height = 96;
         image.loading = 'lazy';

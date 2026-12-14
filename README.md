@@ -91,18 +91,18 @@ The juice is simulated and shaded on the GPU in WebGL2 (`PulpKitFluidGL`): Beer-
 
 ## Quick start
 
-**Latest stable: [v1.0.2](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.2).** This update fixes canceled gestures committing an input and restricts the optional capture helper to documented actions. The release tarball, GitHub Packages and GitHub-backed CDN are separate install paths. Public npm publication is handled separately by the maintainer; do not use the public registry as an install instruction based on this README.
+**Latest stable: [v1.1.0](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.1.0).** The five gallery additions are included in the umbrella release. Install the umbrella package or use a version-pinned standalone script. Public npm is handled separately by the maintainer.
 
-**Harvest Window is a live preview from `main`.** [Try the standalone demo](https://brajesh31-dev.github.io/pulpkit-ui/harvest/) or [inspect the shadcn registry entry](https://brajesh31-dev.github.io/pulpkit-ui/r/harvest.json). It is not included in the v1.0.2 archives, npm-format package, or version-pinned CDN scripts. Use the checked-in [integration example](harvest/) if you need to evaluate it now.
+**Harvest Window is a live preview from `main`.** [Try the standalone demo](https://brajesh31-dev.github.io/pulpkit-ui/harvest/) or [inspect the shadcn registry entry](https://brajesh31-dev.github.io/pulpkit-ui/r/harvest.json). It was not included in the v1.0.2 archives. The current umbrella package provides a `/harvest` subpath. Use the checked-in [integration example](harvest/) if you need to evaluate it now.
 
 Load a version-pinned standalone script in an HTML page. Use an HTTP server, not a file URL, for local testing.
 
 ~~~html
-<script src="https://cdn.jsdelivr.net/gh/brajesh31-dev/pulpkit-ui@v1.0.2/toggle/toggle.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/brajesh31-dev/pulpkit-ui@v1.1.0/toggle/toggle.js"></script>
 <pulpkit-toggle label="Ambient mode" name="ambient"></pulpkit-toggle>
 ~~~
 
-For a local package, download the [v1.0.2 tarball](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.2), then run `npm install ./pulpkit-ui-1.0.2.tgz`. In a browser-only entry point use `import 'pulpkit-ui/toggle'` or `import 'pulpkit-ui'` for all four components. SSR applications must defer runtime imports to the client.
+For a local package, download the [v1.1.0 tarball](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.1.0), then run `npm install ./pulpkit-ui-1.1.0.tgz`. In a browser-only entry point use `import 'pulpkit-ui/toggle'` or `import 'pulpkit-ui'` for all four components. SSR applications must defer runtime imports to the client.
 
 ### GitHub Packages
 
@@ -115,7 +115,7 @@ Configure the scoped registry in your project's `.npmrc`:
 Authenticate using a GitHub-authorized package-reading credential in your local environment; never commit a token. Then install:
 
 ~~~sh
-npm install @brajesh31-dev/pulpkit-ui@1.0.2
+npm install @brajesh31-dev/pulpkit-ui@1.1.0
 ~~~
 
 Import `@brajesh31-dev/pulpkit-ui/toggle` on the client. See [installation](docs/INSTALLATION.md) for alternatives and package manager commands.
@@ -133,7 +133,7 @@ Replace toggle with stepper, button or matrix. The CLI installs the script and M
 This example loads just Chop. The switch contributes to `FormData` only while it is on. The native submit and reset buttons work independently of the effect.
 
 ~~~html
-<script defer src="https://cdn.jsdelivr.net/gh/brajesh31-dev/pulpkit-ui@v1.0.2/toggle/toggle.js"></script>
+<script defer src="https://cdn.jsdelivr.net/gh/brajesh31-dev/pulpkit-ui@v1.1.0/toggle/toggle.js"></script>
 
 <form id="preferences">
   <p>Use ambient mode</p>
@@ -166,9 +166,9 @@ When building a real submission, validate the field value on the application ser
 | Channel | Status | Location |
 |---|---|---|
 | GitHub Pages | Live development gallery | [Open](https://brajesh31-dev.github.io/pulpkit-ui/) |
-| GitHub Release | v1.0.2 | [Archives and checksums](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.2) |
+| GitHub Release | v1.1.0 | [Archives and checksums](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.1.0) |
 | GitHub Packages | Authenticated install verified | [Scoped package](https://github.com/users/brajesh31-dev/packages/npm/package/pulpkit-ui) |
-| jsDelivr GitHub CDN | All four v1.0.2 scripts byte-verified | [Delivery guide](docs/DISTRIBUTION.md) |
+| jsDelivr GitHub CDN | Five new v1.1.0 scripts byte-verified | [Delivery guide](docs/DISTRIBUTION.md) |
 | shadcn | Four CLI installs tested | [Registry](docs/REGISTRY.md) |
 | npm / pnpm / Yarn / Bun | Local tarball tested | [Install guide](docs/INSTALLATION.md) |
 | npmjs.com | First publication pending | [Release status](docs/RELEASE-STATUS.md) |

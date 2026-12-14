@@ -122,7 +122,7 @@ put('registry.json', JSON.stringify({
   $schema: 'https://ui.shadcn.com/schema/registry.json',
   name: 'pulpkit-ui',
   homepage: SITE,
-  items: SPEC.map((c) => ({
+  items: [...SPEC.map((c) => ({
     name: c.id,
     type: 'registry:file',
     title: `PulpKit UI ${c.name}`,
@@ -130,7 +130,7 @@ put('registry.json', JSON.stringify({
     categories: c.categories,
     files: [{ path: `${c.id}/${c.id}.js`, type: 'registry:file', target: `~/public/pulpkit-ui/${c.id}.js` }],
     docs: `PulpKit UI ${c.name} is a plain script that registers a custom element. Load /pulpkit-ui/${c.id}.js with a script tag (not a module), ${c.docs} More: ${SITE}`,
-  })),
+  })), {name:'harvest', title:'Harvest Window', type:'registry:file', description:'An accessible pair of native sliders for an inclusive interval.', files:[{path:'harvest/harvest.js',type:'registry:file',target:'~/public/pulpkit-ui/harvest.js'}]}],
 }, null, 2) + '\n');
 
 put('llms.txt', `# PulpKit UI
@@ -138,6 +138,7 @@ put('llms.txt', `# PulpKit UI
 > ${COUNT[0].toUpperCase() + COUNT.slice(1)} ordinary UI controls built from macro-photographed fruit resting on matte alabaster porcelain: a chop toggle, a five-berry stepper rail, a press-to-burst fig confirm pedestal, and a 3×2 six-fruit swatch matrix. Cleaving any fruit splits it in 3D with swipe-angle physics and blooms Beer-Lambert viscous nectar across the porcelain on the GPU; swiping upward launches cleaved fruit into hang-time for continuous multi-piece combos. Each control is one plain script that registers a custom element, with its WebGL2 engine, Web Audio foley and fruit WebP sprites inside it: no dependencies, no build step, no external fetches.
 
 Live gallery: ${SITE}
+Independent native control: [Harvest Window](${SITE}/harvest/)
 
 ## Drop-in controls
 

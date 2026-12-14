@@ -170,3 +170,7 @@ Report vulnerabilities through the [security policy](SECURITY.md). See [security
 **Brajesh Kumar** · [Portfolio](https://brajesh31.com) · [GitHub](https://github.com/brajesh31-dev) · [LinkedIn](https://www.linkedin.com/in/brajesh31/) · [Citation](CITATION.cff)
 
 Copyright (c) 2026 Brajesh Kumar. Distributed under the [MIT License](LICENSE); retain the license notice when redistributing.
+
+### Integrating without a framework
+
+Start with a per-control import when you only need one component. Use the [API reference](docs/API.md) to choose properties and events, the [accessibility guide](docs/ACCESSIBILITY.md) to design a keyboard and form flow, and the [compatibility guide](docs/COMPATIBILITY.md) before loading it in an SSR application. A GitHub Release, a GitHub Packages version, and a public npm entry are independent. Check [release status](docs/RELEASE-STATUS.md) for proof of each channel rather than treating a badge or build artifact as publication.

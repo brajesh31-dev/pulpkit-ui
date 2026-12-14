@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 ### Added
 - Five gallery additions: Citrus Segment Tabs, Orchard Combobox, Pectin Chip List, Zest Segmented Choice and Preserve Palette.

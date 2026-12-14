@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.request import urlopen
 ROOT=Path(__file__).resolve().parents[1]
 PKG=json.loads((ROOT/'package.json').read_text())
-NAMES=['toggle','stepper','button','matrix','harvest']
+NAMES=['toggle','stepper','button','matrix','harvest','citrus-tabs','orchard-combobox','pectin-chips','zest-choice','preserve-palette']
 ENV={**os.environ,'CI':'true','NO_COLOR':'1'}
 def run(args,cwd=ROOT):
     subprocess.run(args,cwd=cwd,check=True,timeout=240,env=ENV,stdin=subprocess.DEVNULL)
@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory(prefix='pulpkit-distribution-') as d:
                 assert (app/'public/pulpkit-ui/LICENSE').read_bytes().rstrip(b'\n')==(ROOT/'LICENSE').read_bytes().rstrip(b'\n')
                 assert (app/'public/sentinel.txt').read_text()=='unchanged\n'
             finally: server.shutdown(); thread.join()
-        print('PASS four shadcn CLI installs with exact source and license')
+        print(f'PASS {len(NAMES)} shadcn CLI installs with exact source and license')
     else:
         commands={'npm':['npm','install','--offline','--ignore-scripts','--no-audit','--no-fund'],'pnpm':['npx','--yes','--package=pnpm@12.29.0','--','pnpm','install','--offline','--ignore-scripts','--no-frozen-lockfile'],'yarn':['npx','--yes','--package=yarn@1.22.22','--','yarn','install','--offline','--ignore-scripts','--non-interactive'],'bun':['npx','--yes','--package=bun@1.3.4','--','bun','install','--ignore-scripts','--no-progress']}
         run(['npm','pack','--ignore-scripts','--pack-destination',str(tmp)])

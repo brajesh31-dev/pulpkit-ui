@@ -76,6 +76,9 @@
   .pectin-still-life .preview-raised-fruit img { opacity:.30; filter:saturate(.44); }
   .pectin-still-life .preview-raised-fruit[data-selected] img { opacity:1; filter:drop-shadow(0 4px 3px #57382355); }
   .piece[data-c=pectin-chips][data-preview-beat] .preview-raised-fruit:not([data-edited]) img { animation:none; }
+  .deferred-stage { min-height:clamp(176px,27vw,310px); }
+  .stage-message { margin:0; padding:.4rem .72rem; color:var(--mute); text-align:center; font-size:.85rem; }
+  .piece[data-c]:not([data-legacy]) { content-visibility:auto; contain-intrinsic-size:auto 400px; }
   .note { margin: 40px auto 0; max-width: 680px; text-align: center; color: var(--mute); font-size: 13.5px; line-height: 1.5; }
   .note code { font: 12px ui-monospace, monospace; padding: 1px 5px; border-radius: 5px; background: var(--card); border: 1px solid var(--line); }
 </style>
@@ -102,10 +105,7 @@
   </aside>
   <p class="note">Swipe downward or sideways to drop cleaved halves off-screen. Easter egg: swipe <strong>upward</strong> through any fruit to launch only that fruit into hang-time, then keep your finger down across multiple floating pieces for Double, Triple, Quad, Penta and Hexa combos. Sound plays after your first gesture; <code>PulpKit.Sound.on = false</code> turns it off.</p>
 </div>
-<script src="../toggle/toggle.js"></script>
-<script src="../stepper/stepper.js"></script>
-<script src="../button/button.js"></script>
-<script src="../matrix/matrix.js"></script>
+<script src="../core.js"></script>
 <script src="../citrus-tabs/citrus-tabs.js"></script>
 <script src="../orchard-combobox/orchard-combobox.js"></script>
 <script src="../pectin-chips/pectin-chips.js"></script>
@@ -199,12 +199,77 @@ const prompt = (it) => [
 ].join('\n');
 
 const grid = document.getElementById('grid');
+const seenOriginals = new Set();
+const originalsNear = new Set();
+const scriptLoads = new Map();
+
+function syncOriginalClock() {
+  if(window.PulpKit) window.PulpKit.paused = document.hidden || originalsNear.size===0;
+}
+document.addEventListener('visibilitychange',syncOriginalClock);
+
+function ensureOriginal(it) {
+  if(customElements.get(it.tag)) return Promise.resolve();
+  if(scriptLoads.has(it.id)) return scriptLoads.get(it.id);
+  const promise=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src=new URL('../'+it.id+'/'+it.id+'.js',location.href).href;
+    script.onload=()=>customElements.get(it.tag) ? resolve() : reject(Error('Control not registered'));
+    script.onerror=()=>reject(Error('Preview could not load'));
+    document.head.append(script);
+  });
+  scriptLoads.set(it.id,promise);
+  promise.catch(()=>scriptLoads.delete(it.id));
+  return promise;
+}
+
+const viewer = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    if(entry.isIntersecting){
+      originalsNear.add(entry.target);
+      entry.target.dispatchEvent(new Event('pulpkit-stage-near'));
+    }else originalsNear.delete(entry.target);
+  }
+  syncOriginalClock();
+},{rootMargin:'150px'}) : null;
+
 for (const it of ITEMS) {
-  const card = document.createElement('section'); card.className = 'piece'; card.dataset.c = it.id;
-  card.innerHTML = `<div class="piece-head"><h2>${it.name}</h2><output></output></div><p class="tag">${it.sub} <code>&lt;${it.tag}&gt;</code></p><div class="stage">${it.html}</div>
+  const card = document.createElement('section');
+  card.className='piece'; card.dataset.c=it.id; card.dataset.legacy=''; card.id=it.id;
+  card.innerHTML = `<div class="piece-head"><h2>${it.name}</h2><output></output></div><p class="tag">${it.sub} <code>&lt;${it.tag}&gt;</code></p><div class="stage deferred-stage"><p class="stage-message">Original preview loads as you reach it.</p></div>
     <div class="acts"><a class="pill" href="../${it.id}/">Docs</a><button class="pill" type="button" data-copy="cmd">Copy install</button><button class="pill" type="button" data-copy="prompt">Copy a prompt</button></div>`;
+  const stage=card.querySelector('.stage');
+  let loading=false;
+  const mount=async()=>{
+    if(loading||seenOriginals.has(it.id))return;
+    loading=true;
+    stage.setAttribute('aria-busy','true');
+    try{
+      await ensureOriginal(it);
+      stage.innerHTML=it.html;
+      stage.classList.remove('deferred-stage');
+      it.wire(card.querySelector(it.tag),card);
+      seenOriginals.add(it.id);
+    }catch{
+      const fallback=document.createElement('a');
+      fallback.className='pill';
+      fallback.href='../'+it.id+'/';
+      fallback.textContent='Open the standalone preview';
+      stage.replaceChildren(fallback);
+    }finally{
+      loading=false;
+      stage.removeAttribute('aria-busy');
+      syncOriginalClock();
+    }
+  };
+  card.addEventListener('pulpkit-stage-near',mount);
+  card.addEventListener('focusin',()=>{
+    if(!viewer)originalsNear.add(card);
+    mount();
+  },{once:true});
   grid.append(card);
-  it.wire(card.querySelector(it.tag), card);
+  if(viewer)viewer.observe(card);
+  else{originalsNear.add(card);mount();}
   for (const b of card.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
     const text = b.dataset.copy === 'cmd' ? `npx shadcn@4.24.1 add https://brajesh31-dev.github.io/pulpkit-ui/r/${it.id}.json` : prompt(it), was = b.textContent;
     try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch { b.textContent = 'Could not copy'; }
@@ -473,6 +538,10 @@ for (const it of ITEMS) {
       setTimeout(() => { button.textContent = prior; }, 1400);
     });
   }
+
+const startTarget=document.getElementById(location.hash.slice(1));
+if(startTarget) startTarget.scrollIntoView({block:'start'});
+syncOriginalClock();
 
 document.getElementById('snd').onclick = (e) => {
   PulpKit.Sound.wake();

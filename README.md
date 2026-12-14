@@ -52,14 +52,16 @@ The juice is simulated and shaded on the GPU in WebGL2 (`PulpKitFluidGL`): Beer-
 
 ## Quick start
 
+**Latest stable: [v1.0.2](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.2).** This update fixes canceled gestures committing an input and restricts the optional capture helper to documented actions. Public npm is not yet published; the release tarball, GitHub Packages and GitHub-backed CDN are separate install paths.
+
 Load a version-pinned standalone script in an HTML page. Use an HTTP server, not a file URL, for local testing.
 
 ~~~html
-<script src="https://cdn.jsdelivr.net/gh/brajesh31-dev/pulpkit-ui@v1.0.0/toggle/toggle.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/brajesh31-dev/pulpkit-ui@v1.0.2/toggle/toggle.js"></script>
 <pulpkit-toggle label="Ambient mode" name="ambient"></pulpkit-toggle>
 ~~~
 
-For a local package, download the [v1.0.0 tarball](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.0), then run `npm install ./pulpkit-ui-1.0.0.tgz`. In a browser-only entry point use `import 'pulpkit-ui/toggle'` or `import 'pulpkit-ui'` for all four components. SSR applications must defer runtime imports to the client.
+For a local package, download the [v1.0.2 tarball](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.2), then run `npm install ./pulpkit-ui-1.0.2.tgz`. In a browser-only entry point use `import 'pulpkit-ui/toggle'` or `import 'pulpkit-ui'` for all four components. SSR applications must defer runtime imports to the client.
 
 ### GitHub Packages
 
@@ -72,7 +74,7 @@ Configure the scoped registry in your project's `.npmrc`:
 Authenticate using a GitHub-authorized package-reading credential in your local environment; never commit a token. Then install:
 
 ~~~sh
-npm install @brajesh31-dev/pulpkit-ui@1.0.0
+npm install @brajesh31-dev/pulpkit-ui@1.0.2
 ~~~
 
 Import `@brajesh31-dev/pulpkit-ui/toggle` on the client. See [installation](docs/INSTALLATION.md) for alternatives and package manager commands.
@@ -90,9 +92,9 @@ Replace toggle with stepper, button or matrix. The CLI installs the script and M
 | Channel | Status | Location |
 |---|---|---|
 | GitHub Pages | Live development gallery | [Open](https://brajesh31-dev.github.io/pulpkit-ui/) |
-| GitHub Release | v1.0.0 | [Archives and checksums](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.0) |
+| GitHub Release | v1.0.2 | [Archives and checksums](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.2) |
 | GitHub Packages | Authenticated install verified | [Scoped package](https://github.com/users/brajesh31-dev/packages/npm/package/pulpkit-ui) |
-| jsDelivr GitHub CDN | All four v1.0.0 scripts byte-verified | [Delivery guide](docs/DISTRIBUTION.md) |
+| jsDelivr GitHub CDN | All four v1.0.2 scripts byte-verified | [Delivery guide](docs/DISTRIBUTION.md) |
 | shadcn | Four CLI installs tested | [Registry](docs/REGISTRY.md) |
 | npm / pnpm / Yarn / Bun | Local tarball tested | [Install guide](docs/INSTALLATION.md) |
 | npmjs.com | First publication pending | [Release status](docs/RELEASE-STATUS.md) |
@@ -129,7 +131,7 @@ Source changes flow through the generator into self-contained browser bundles. A
 
 ## Accessibility and compatibility
 
-Keyboard interactions, form reset, disabled fieldsets and pre-mount values have automated coverage. Chromium, Firefox and WebKit smoke tests passed for v1.0.0. WebGL2 provides richer nectar optics; the 2D fallback preserves controls when the GPU path is unavailable. Screen-reader compatibility, real-device Safari, reduced-motion parity and formal WCAG conformance are not certified. Provide native alternatives where interaction or motion creates barriers. See [accessibility](docs/ACCESSIBILITY.md), [compatibility](docs/COMPATIBILITY.md) and [limitations](docs/LIMITATIONS.md).
+Keyboard interactions, form reset, disabled fieldsets and pre-mount values have automated coverage. The three-engine smoke matrix covers Chromium, Firefox and WebKit; see the [release checks](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49189719920) for v1.0.2. WebGL2 provides richer nectar optics; the 2D fallback preserves controls when the GPU path is unavailable. Screen-reader compatibility, real-device Safari, reduced-motion parity and formal WCAG conformance are not certified. Provide native alternatives where interaction or motion creates barriers. See [accessibility](docs/ACCESSIBILITY.md), [compatibility](docs/COMPATIBILITY.md) and [limitations](docs/LIMITATIONS.md).
 
 ## Documentation hub
 

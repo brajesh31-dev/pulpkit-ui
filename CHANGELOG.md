@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Treat optional capture-tool actions as validated data rather than browser JavaScript.
+- Require a clean CodeQL alert list before publishing.
+
 ## 1.0.1
 
 - Canceling a touch gesture no longer commits a tap or resets an already confirmed button. A control disabled mid-gesture stops its active stroke.

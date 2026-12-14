@@ -17,6 +17,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      security-events: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -57,6 +58,14 @@ jobs:
             sleep 15
           done
           echo 'Release blocked: exact-commit verification did not finish.'; exit 1
+      - name: Require zero open CodeQL alerts on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA"
+          count="$(gh api --method GET "repos/$GITHUB_REPOSITORY/code-scanning/alerts" -f state=open -f ref=refs/heads/main -f tool_name=CodeQL -F per_page=1 --jq 'length')"
+          [[ "$count" == 0 ]] || { echo "Release blocked by open CodeQL alerts on main"; exit 1; }
       - name: Check live registry payloads and exact commit
         run: |
           python3 - <<'PY'

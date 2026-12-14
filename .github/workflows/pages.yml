@@ -1,0 +1,62 @@
+name: Deploy PulpKit development preview
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pulpkit-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: npm test
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
+      - name: Stage tracked public files only
+        run: |
+          python3 - <<'PY'
+          import subprocess, shutil, pathlib, json
+          root=pathlib.Path.cwd(); stage=root/'_pages'; stage.mkdir()
+          dirs={'art','button','gallery','making-of','matrix','skills','stepper','toggle'}
+          files={'.nojekyll','index.html','core.js','pulpkit-ui.js','registry.json','llms.txt','LICENSE','README.md','CHANGELOG.md'}
+          for name in subprocess.check_output(['git','ls-files','-z']).decode().split('\0'):
+              if name not in files and name.split('/')[0] not in dirs: continue
+              src=root/name; dst=stage/name
+              assert src.is_file() and not src.is_symlink(),name
+              dst.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(src,dst)
+          (stage/'version.json').write_text(json.dumps({'commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()})+'\n')
+          PY
+          npm run build:registry
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: _pages
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
+        id: deployment
+      - name: Verify public routes and exact deployed commit
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          base="${PAGE_URL%/}"
+          for path in '' gallery/ toggle/ stepper/ button/ matrix/ LICENSE registry.json r/toggle.json r/stepper.json r/button.json r/matrix.json; do
+            curl -fsSL --retry 5 "$base/$path" -o /dev/null
+          done
+          curl -fsSL --retry 5 "$base/version.json" | python3 -c 'import json,os,sys; assert json.load(sys.stdin)["commit"]==os.environ["GITHUB_SHA"]'

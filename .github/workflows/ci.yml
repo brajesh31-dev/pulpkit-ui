@@ -1,0 +1,38 @@
+name: PulpKit CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify deterministic build and docs
+        run: |
+          node --version
+          npm test
+          npm run build:registry
+          npm pack --dry-run
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run existing touch, keyboard and form regression tests
+        run: |
+          set -euo pipefail
+          export CHROME="$(command -v google-chrome || command -v chromium)"
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/pulpkit-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/gallery/ >/dev/null && break; sleep 1; done
+          npm run test:browser

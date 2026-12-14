@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {readFileSync, existsSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+const read = p => readFileSync(new URL('../'+p, import.meta.url), 'utf8');
+const pkg = JSON.parse(read('package.json'));
+const registry = JSON.parse(read('registry.json'));
+const ids = ['toggle','stepper','button','matrix'];
+assert.deepEqual(registry.items.map(x=>x.name).sort(), [...ids].sort());
+assert.equal(pkg.name, 'pulpkit-ui');
+assert.equal(pkg.license,'MIT');
+assert.match(read('LICENSE'), /MIT License/);
+for (const target of Object.values(pkg.exports)) assert(existsSync(new URL('../'+target,import.meta.url)),target);
+for (const p of pkg.files) assert(existsSync(new URL('../'+p,import.meta.url)),p);
+for (const id of ids) {
+  const p = id+'/'+id+'.js';
+  assert(read(p).includes("customElements.define('pulpkit-"+id+"'"),p);
+  assert(read(id+'/index.html').includes(id+'.js'));
+  assert(registry.items.find(x=>x.name===id).files.some(f=>f.path===p));
+  assert(pkg.files.includes(p));
+}
+for (const p of ['core.js','pulpkit-ui.js',...ids.flatMap(id=>[id+'/'+id+'.js','src/elements/'+id+'.js'])]) {
+  const result = spawnSync(process.execPath,['--check',new URL('../'+p,import.meta.url).pathname],{stdio:'inherit'});
+  assert.equal(result.status,0,p);
+}
+console.log('Release structure, four registrations, package exports and syntax verified');

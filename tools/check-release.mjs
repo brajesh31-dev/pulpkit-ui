@@ -6,7 +6,13 @@ const read = p => readFileSync(sourceUrl(p), 'utf8');
 const pkg = JSON.parse(read('package.json'));
 const registry = JSON.parse(read('registry.json'));
 const ids = ['toggle','stepper','button','matrix'];
-assert.deepEqual(registry.items.map(x=>x.name).sort(), [...ids,'harvest'].sort());
+const additionalIds = ['citrus-tabs','orchard-combobox','pectin-chips','zest-choice','preserve-palette'];
+assert.deepEqual(registry.items.map(x=>x.name).sort(), [...ids,'harvest',...additionalIds].sort());
+for(const id of additionalIds){
+  assert(registry.items.find(item=>item.name===id)?.files.some(file=>file.path===id+'/'+id+'.js'));
+  assert(pkg.files.includes(id+'/'+id+'.js'));
+  assert(read(id+'/'+id+'.js').includes(read('LICENSE').trim()));
+}
 assert.equal(pkg.name, 'pulpkit-ui');
 assert.equal(read('VERSION').trim(),pkg.version);
 assert.equal(pkg.license,'MIT');

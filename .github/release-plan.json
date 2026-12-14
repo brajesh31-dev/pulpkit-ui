@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "githubRelease": true,
+  "githubPackages": true,
+  "npmTrustedPublishing": true,
+  "authorizedBy": "Brajesh Kumar",
+  "date": "2026-12-14"
+}

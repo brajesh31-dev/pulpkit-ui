@@ -1,6 +1,6 @@
 {
   "name": "pulpkit-ui",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Fruit-inspired animated Web Components with WebGL2 nectar physics and Web Audio foley, maintained by Brajesh Kumar.",
   "type": "module",
@@ -93,5 +93,11 @@
   "publishConfig": {
     "access": "public"
   },
-  "types": "./pulpkit-ui.d.ts"
+  "types": "./pulpkit-ui.d.ts",
+  "maintainers": [
+    {
+      "name": "Brajesh Kumar",
+      "url": "https://github.com/brajesh31-dev"
+    }
+  ]
 }

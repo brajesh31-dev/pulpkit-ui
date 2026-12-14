@@ -1,14 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
 
-- Implement form reset, disabled-fieldset keyboard protection and accessible disabled states.
-- Preserve stepper and matrix values assigned before connection.
+First stable distribution candidate for all four fruit-inspired Web Components.
 
-- Add release infrastructure for the existing four PulpKit controls.
-- Add a private npm candidate manifest, deterministic hosted registry and automated verification.
-- Preserve the original runtime, demos, artwork and MIT license notices.
+- Preserve the original fruit rendering, GPU nectar engine, audio and four component APIs.
+- Add browser entry point, TypeScript declarations and local npm packaging.
+- Fix form reset, disabled fieldsets and pre-connection property assignment.
+- Add CI, browser matrix, hosted registry, release archives and checksum verification.
+- Preserve the MIT license and confirmed maintainer ownership.
 
-## 0.1.0 candidate
-
-Initial packaging target. No public npm publication or GitHub release is claimed.
+Publication status is recorded by the release workflow and GitHub Releases.

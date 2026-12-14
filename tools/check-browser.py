@@ -206,6 +206,54 @@ with sync_playwright() as pw:
         orchard.get_by_role("button", name="Confirm fruit").click()
         assert orchard.locator("#result").inner_text() == "Black Mission Fig confirmed."
         orchard.close()
+        pectin = browser.new_page(viewport={"width": 390, "height": 820}, has_touch=True, reduced_motion="reduce")
+        pectin.on("pageerror", lambda exc: errors.append(str(exc)))
+        response = pectin.goto(base + "gallery/#pectin-chips", wait_until="load")
+        assert response and response.ok
+        card = pectin.locator("#pectin-chips")
+        assert card.locator("output").inner_text() == "1 of 6 selected"
+        fig = card.get_by_role("checkbox", name="Black Mission Fig")
+        fig.focus()
+        fig.press("Space")
+        assert fig.is_checked()
+        assert card.locator("output").inner_text() == "2 of 6 selected"
+        assert card.locator(".preview-raised-fruit[data-selected]").count() == 2
+        assert card.locator(".orchard-nectar").count() == 0
+        card.get_by_role("button", name="Reset").tap()
+        assert not fig.is_checked()
+        assert card.locator("output").inner_text() == "1 of 6 selected"
+        assert pectin.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        pectin.close()
+        zest = browser.new_page(viewport={"width": 390, "height": 820}, has_touch=True, reduced_motion="reduce")
+        zest.on("pageerror", lambda exc: errors.append(str(exc)))
+        response = zest.goto(base + "gallery/#zest-choice", wait_until="load")
+        assert response and response.ok
+        card = zest.locator("#zest-choice")
+        bright = card.get_by_role("radio", name="Bright")
+        assert bright.is_checked()
+        bright.focus()
+        bright.press("ArrowRight")
+        assert card.get_by_role("radio", name="Intense").is_checked()
+        assert card.locator("output").inner_text() == "Intense setting"
+        assert card.locator(".orchard-nectar").count() == 0
+        card.get_by_role("button", name="Reset").tap()
+        assert bright.is_checked()
+        assert zest.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        zest.close()
+        preserve = browser.new_page(viewport={"width": 390, "height": 820}, has_touch=True, reduced_motion="reduce")
+        preserve.on("pageerror", lambda exc: errors.append(str(exc)))
+        response = preserve.goto(base + "gallery/#preserve-palette", wait_until="load")
+        assert response and response.ok
+        card = preserve.locator("#preserve-palette")
+        card.get_by_role("combobox").select_option("garden")
+        assert card.locator("output").inner_text() == "Orchard jam sealed"
+        card.get_by_role("button", name="Seal palette").tap()
+        assert card.locator("output").inner_text() == "Garden conserve sealed"
+        assert card.locator(".orchard-nectar").count() == 0
+        card.get_by_role("button", name="Reset").tap()
+        assert card.locator("output").inner_text() == "Orchard jam sealed"
+        assert preserve.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        preserve.close()
         assert not errors, errors
         print(engine, "gallery, standalone and embed routes, component API and form smoke tests passed")
     finally:

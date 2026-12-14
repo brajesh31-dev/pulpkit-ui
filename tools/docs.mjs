@@ -118,6 +118,19 @@ ${d.script || ''}
 `);
 }
 
+const CONTROL_ADDITIONS = [
+  ['citrus-tabs','Citrus Segment Tabs','Accessible tabs with manual activation and a citrus rail.'],
+  ['orchard-combobox','Orchard Combobox','Searchable fruit selection with native form participation.'],
+  ['pectin-chips','Pectin Chip List','A multi-choice fruit tray using native checkboxes.'],
+  ['zest-choice','Zest Segmented Choice','A native radio group with a porcelain shuttle.'],
+  ['preserve-palette','Preserve Palette','A draft-and-commit palette with three glaze ratios.'],
+];
+const additionItems = CONTROL_ADDITIONS.map(([id,title,description])=>({
+  name:id,title,description,type:'registry:file',
+  files:[{path:id+'/'+id+'.js',type:'registry:file',target:'~/public/pulpkit-ui/'+id+'.js'}],
+  docs:'Load /pulpkit-ui/'+id+'.js as a deferred browser script. It registers <pulpkit-'+id+'>. The shared PulpKit core is optional; see '+SITE+'/'+id+'/.',
+}));
+
 put('registry.json', JSON.stringify({
   $schema: 'https://ui.shadcn.com/schema/registry.json',
   name: 'pulpkit-ui',
@@ -130,7 +143,7 @@ put('registry.json', JSON.stringify({
     categories: c.categories,
     files: [{ path: `${c.id}/${c.id}.js`, type: 'registry:file', target: `~/public/pulpkit-ui/${c.id}.js` }],
     docs: `PulpKit UI ${c.name} is a plain script that registers a custom element. Load /pulpkit-ui/${c.id}.js with a script tag (not a module), ${c.docs} More: ${SITE}`,
-  })), {name:'harvest', title:'Harvest Window', type:'registry:file', description:'An accessible pair of native sliders for an inclusive interval.', files:[{path:'harvest/harvest.js',type:'registry:file',target:'~/public/pulpkit-ui/harvest.js'}]}],
+  })), {name:'harvest', title:'Harvest Window', type:'registry:file', description:'An accessible pair of native sliders for an inclusive interval.', files:[{path:'harvest/harvest.js',type:'registry:file',target:'~/public/pulpkit-ui/harvest.js'}]}, ...additionItems],
 }, null, 2) + '\n');
 
 put('llms.txt', `# PulpKit UI
@@ -146,9 +159,15 @@ Each is one plain script that registers a custom element. Load it with a script 
 
 ${SPEC.map((c) => `- [${c.name}](${SITE}/${c.id}/${c.id}.js): ${c.desc} \`<${c.tag}>\`: ${c.docs.replace(/^then use /, 'Use ')} [Docs](https://github.com/${REPO}/blob/main/${c.id}/README.md)`).join('\n')}
 
-Install any one with the shadcn CLI: \`npx shadcn@4.24.1 add ${SITE}/r/NAME.json\`, where NAME is ${SPEC.map((c) => c.id).join(', ')}. The file lands in \`public/pulpkit-ui/\`.
+Install any one with the shadcn CLI: \`npx shadcn@4.24.1 add ${SITE}/r/NAME.json\`, where NAME is ${[...SPEC.map((c) => c.id), 'harvest', ...CONTROL_ADDITIONS.map(([id]) => id)].join(', ')}. The file lands in \`public/pulpkit-ui/\`.
 
 Each scales cleanly to its CSS width at a 16:9 aspect ratio, renders viscous nectar with WebGL2 (falling back to 2D canvas without it), and is drawn for a warm light page (\`#F1EAE0\`). Sound plays after the first user gesture; \`PulpKit.Sound.on = false\` silences them all.
+
+### Five gallery additions
+
+${CONTROL_ADDITIONS.map(([id,title,description])=>`- [${title}](${SITE}/${id}/): ${description} Registry JSON: ${SITE}/r/${id}.json`).join('\n')}
+
+Each new script can be installed on its own. An optional shared core can provide foley; the new inline gallery cards do not start a WebGL context on interaction.
 
 ## The skill
 

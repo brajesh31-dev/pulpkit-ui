@@ -13,11 +13,27 @@ const PROFILE = mkdtempSync(join(tmpBase, 'pulpkit-test-'));
 const CHROME = process.env.CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((f) => existsSync(f)) || 'chromium';
 const extra = process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : [];
 const env = process.platform === 'linux' ? { ...process.env, TMPDIR: tmpBase, XDG_RUNTIME_DIR: tmpBase } : process.env;
-const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, '--no-first-run', '--hide-scrollbars', '--enable-unsafe-swiftshader', ...extra, 'about:blank'], { env, stdio: 'ignore' });
+const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, '--no-first-run', '--hide-scrollbars', '--enable-unsafe-swiftshader', ...extra, 'about:blank'], { env, stdio: ['ignore', 'ignore', 'pipe'] });
+let chromeLog = '';
+chrome.stderr.on('data', chunk => { chromeLog = (chromeLog + chunk.toString()).slice(-12000); });
+chrome.on('error', err => { chromeLog += String(err); });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-let targets;
-for (let i = 0; i < 60; i++) { try { targets = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json(); if (Array.isArray(targets) && targets.length) break; } catch {} await sleep(150); }
-const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
+let target;
+for (let i = 0; i < 120; i++) {
+  try {
+    const targets = await (await fetch(`http://127.0.0.1:${PORT}/json`, {signal: AbortSignal.timeout(1000)})).json();
+    target = Array.isArray(targets) && targets.find(t => t.type === 'page' && t.webSocketDebuggerUrl);
+    if (target) break;
+  } catch {}
+  if (chrome.exitCode !== null) break;
+  await sleep(250);
+}
+if (!target) {
+  chrome.kill();
+  try { rmSync(PROFILE, { recursive: true, force: true }); } catch {}
+  throw new Error('Chrome debugger did not become ready. '+chromeLog);
+}
+const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((r) => ws.addEventListener('open', r, { once: true }));
 let id = 0; const pending = new Map(); const logs = [];
 ws.addEventListener('message', (e) => {

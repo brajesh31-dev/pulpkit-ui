@@ -1,0 +1,3 @@
+# Component registry
+
+The tracked `registry.json` describes four standalone files. `npm run build:registry` produces `r/registry.json` and four item JSON payloads, each with source code and the MIT license, in the public Pages staging directory. The preview URLs are `https://brajesh31-dev.github.io/pulpkit-ui/r/{toggle,stepper,button,matrix}.json` (replace the braces with one component name). Actual shadcn installer acceptance is still a separate gate. Use a clean consumer project and a pinned shadcn version; compare installed bytes and license against the source before declaring stable compatibility.

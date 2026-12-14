@@ -1,0 +1,164 @@
+name: Publish verified PulpKit registry package
+on:
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: Published GitHub Release tag
+        type: string
+        required: true
+      channel:
+        description: Target registry
+        type: choice
+        options: [npm, github]
+        required: true
+      publish:
+        description: Publish rather than only prepare and verify
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: pulpkit-${{ inputs.channel }}-${{ inputs.version_tag }}
+  cancel-in-progress: false
+env:
+  RELEASE_TAG: ${{ inputs.version_tag }}
+  CHANNEL: ${{ inputs.channel }}
+jobs:
+  build:
+    if: github.repository == 'brajesh31-dev/pulpkit-ui' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Verify existing published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" --jq 'select(.draft == false and .prerelease == false and .published_at != null) | .tag_name' | grep -Fx "$RELEASE_TAG"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - name: Prepare exact scoped or unscoped publishable archive
+        run: |
+          set -euo pipefail
+          npm test
+          npm run check:package
+          test "v$(node -p "require('./package.json').version")" = "$RELEASE_TAG"
+          export STAGE="$RUNNER_TEMP/pulpkit-stage"
+          mkdir -p "$STAGE" "$RUNNER_TEMP/pulpkit-candidate" "$RUNNER_TEMP/pulpkit-publish" "$RUNNER_TEMP/pulpkit-consumer"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/pulpkit-candidate"
+          tar -xzf "$RUNNER_TEMP/pulpkit-candidate/pulpkit-ui-${RELEASE_TAG#v}.tgz" --strip-components=1 -C "$STAGE"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const path=process.env.STAGE+'/package.json';
+          const pkg=JSON.parse(fs.readFileSync(path,'utf8'));
+          if(pkg.private!==true || pkg.name!=='pulpkit-ui' || 'v'+pkg.version!==process.env.RELEASE_TAG) throw Error('Unexpected candidate');
+          delete pkg.private; delete pkg.scripts;
+          if(process.env.CHANNEL==='github'){
+            pkg.name='@brajesh31-dev/pulpkit-ui';
+            pkg.publishConfig={registry:'https://npm.pkg.github.com/'};
+          }else{
+            pkg.publishConfig={registry:'https://registry.npmjs.org/',access:'public'};
+          }
+          fs.writeFileSync(path,JSON.stringify(pkg,null,2)+'\n');
+          JS
+          cd "$STAGE"
+          npm pack --offline --ignore-scripts --pack-destination "$RUNNER_TEMP/pulpkit-publish"
+          cd "$RUNNER_TEMP/pulpkit-consumer"
+          printf '{"private":true}\n' > package.json
+          npm install --offline --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/pulpkit-publish/"*.tgz
+          node <<'JS'
+          const assert=require('node:assert/strict');
+          const name=process.env.CHANNEL==='github'?'@brajesh31-dev/pulpkit-ui':'pulpkit-ui';
+          const p=require(name+'/package.json');
+          assert.equal('v'+p.version,process.env.RELEASE_TAG);
+          for(const [key,entry] of Object.entries(p.exports)){
+            const target=typeof entry==='string'?entry:entry.default;
+            assert(require.resolve(name+(key==='.'?'':key.slice(1))).endsWith(target.slice(2)),key);
+          }
+          JS
+          cd "$RUNNER_TEMP/pulpkit-publish"
+          sha256sum *.tgz > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verified-registry-package
+          path: ${{ runner.temp }}/pulpkit-publish
+          if-no-files-found: error
+  npm:
+    needs: build
+    if: inputs.publish == true && inputs.channel == 'npm'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: verified-registry-package
+          path: dist
+      - name: Publish with npm Trusted Publishing and check integrity
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum -c SHA256SUMS
+          FILE="pulpkit-ui-${RELEASE_TAG#v}.tgz"
+          EXPECTED="sha512-$(openssl dgst -sha512 -binary "$FILE" | openssl base64 -A)"
+          npm view pulpkit-ui name --registry https://registry.npmjs.org/ --prefer-online >/dev/null || { echo 'First publish requires an authorized npm identity and package registration.'; exit 1; }
+          CURRENT="$(npm view "pulpkit-ui@${RELEASE_TAG#v}" dist.integrity --registry https://registry.npmjs.org/ --prefer-online 2>"$RUNNER_TEMP/npm-view.log")" || { grep -q E404 "$RUNNER_TEMP/npm-view.log" || { cat "$RUNNER_TEMP/npm-view.log"; exit 1; }; CURRENT=''; }
+          if [ "$CURRENT" = "$EXPECTED" ]; then exit 0; fi
+          test -z "$CURRENT"
+          npm publish "$FILE" --ignore-scripts --access public --provenance --registry https://registry.npmjs.org/
+          for delay in 0 3 6 12; do
+            sleep "$delay"
+            test "$(npm view "pulpkit-ui@${RELEASE_TAG#v}" dist.integrity --registry https://registry.npmjs.org/ --prefer-online 2>/dev/null || true)" = "$EXPECTED" && exit 0
+          done
+          exit 1
+  github:
+    needs: build
+    if: inputs.publish == true && inputs.channel == 'github'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: verified-registry-package
+          path: dist
+      - name: Publish scoped package and check integrity
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum -c SHA256SUMS
+          export NPM_CONFIG_USERCONFIG="$(mktemp "$RUNNER_TEMP/pulpkit-npmrc.XXXXXX")"
+          trap 'rm -f "$NPM_CONFIG_USERCONFIG"' EXIT
+          chmod 600 "$NPM_CONFIG_USERCONFIG"
+          printf '%s\n' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+          FILE="brajesh31-dev-pulpkit-ui-${RELEASE_TAG#v}.tgz"
+          EXPECTED="sha512-$(openssl dgst -sha512 -binary "$FILE" | openssl base64 -A)"
+          CURRENT="$(npm view "@brajesh31-dev/pulpkit-ui@${RELEASE_TAG#v}" dist.integrity --registry https://npm.pkg.github.com/ --prefer-online 2>"$RUNNER_TEMP/npm-view.log")" || { grep -q E404 "$RUNNER_TEMP/npm-view.log" || { cat "$RUNNER_TEMP/npm-view.log"; exit 1; }; CURRENT=''; }
+          if [ "$CURRENT" = "$EXPECTED" ]; then exit 0; fi
+          test -z "$CURRENT"
+          npm publish "$FILE" --ignore-scripts --registry https://npm.pkg.github.com/
+          for delay in 0 3 6 12; do
+            sleep "$delay"
+            test "$(npm view "@brajesh31-dev/pulpkit-ui@${RELEASE_TAG#v}" dist.integrity --registry https://npm.pkg.github.com/ --prefer-online 2>/dev/null || true)" = "$EXPECTED" && exit 0
+          done
+          exit 1

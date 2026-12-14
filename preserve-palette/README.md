@@ -8,7 +8,7 @@ Choose a draft recipe, then **Seal palette** to commit three labeled glaze color
 <pulpkit-preserve-palette name="recipe" value="orchard"></pulpkit-preserve-palette>
 ```
 
-Try the [standalone form](https://brajesh31-dev.github.io/pulpkit-ui/preserve-palette/) or the [inline gallery card](https://brajesh31-dev.github.io/pulpkit-ui/gallery/#preserve-palette). The optional PulpKit core adds shared foley. The demo’s original layered fruit art and transient nectar use the same core as the other gallery cards.
+Try the [standalone form](https://brajesh31-dev.github.io/pulpkit-ui/preserve-palette/) or the [inline gallery card](https://brajesh31-dev.github.io/pulpkit-ui/gallery/#preserve-palette). The optional PulpKit core adds shared foley. The gallery depicts existing fruit artwork and a lightweight nectar accent. Audio uses the existing shared sound controls.
 
 ## API
 

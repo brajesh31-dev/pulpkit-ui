@@ -1,0 +1,21 @@
+name: Accessibility
+description: Report a navigation, announcement, appearance, or motion barrier
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Component and exact URL
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Browser, input method, and assistive technology or preference if relevant
+      description: For example, keyboard only, VoiceOver, forced colors, or reduced motion.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, what happened, and what you expected
+      description: Include exact focus or announcement behavior if useful. Remove private information before posting.
+    validations:
+      required: true

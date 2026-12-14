@@ -2,9 +2,23 @@
 
 ## Choose a channel
 
-Use [v1.0.2 release archives](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.2) for immutable downloads. The [Pages gallery](https://brajesh31-dev.github.io/pulpkit-ui/) tracks main. The four standalone scripts have no runtime dependencies.
+For the original four controls, use the [v1.0.2 release archives](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.2) for immutable downloads. The [Pages gallery](https://brajesh31-dev.github.io/pulpkit-ui/gallery/) follows Pages deployments from main. The four standalone scripts have no runtime dependencies.
 
-### Browser
+### The five gallery additions
+
+Use the [component guides](README.md#component-references) to choose the exact script and element name. To evaluate one without a package installation, copy the script from the chosen checkout or versioned archive, keep the applicable notices, and serve it over HTTP(S). For example:
+
+~~~html
+<script defer src="./pectin-chips.js"></script>
+<form>
+  <pulpkit-pectin-chips name="fruit" label="Fruits for the batch" value="yuzu"></pulpkit-pectin-chips>
+  <button type="submit">Save</button>
+</form>
+~~~
+
+When shared foley is wanted, load that revision’s `core.js` before the component script and keep the sound preference under user control. Never treat the mainline gallery URL as a version pin. A prepared component archive, a live demo, a tag, and a verified registry listing are distinct. See [Release status](RELEASE-STATUS.md) for publication evidence.
+
+### Browser: original controls
 
 ~~~html
 <script src="https://cdn.jsdelivr.net/gh/brajesh31-dev/pulpkit-ui@v1.0.2/toggle/toggle.js"></script>

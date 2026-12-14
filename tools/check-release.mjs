@@ -5,7 +5,7 @@ const read = p => readFileSync(new URL('../'+p, import.meta.url), 'utf8');
 const pkg = JSON.parse(read('package.json'));
 const registry = JSON.parse(read('registry.json'));
 const ids = ['toggle','stepper','button','matrix'];
-assert.deepEqual(registry.items.map(x=>x.name).sort(), [...ids].sort());
+assert.deepEqual(registry.items.map(x=>x.name).sort(), [...ids,'harvest'].sort());
 assert.equal(pkg.name, 'pulpkit-ui');
 assert.equal(pkg.license,'MIT');
 assert.match(read('LICENSE'), /MIT License/);
@@ -20,8 +20,11 @@ for (const id of ids) {
   assert(pkg.files.includes(p));
   assert(read(p).includes(read('LICENSE').trim()), 'Missing standalone copyright notice: '+p);
 }
-for (const p of ['core.js','pulpkit-ui.js',...ids.flatMap(id=>[id+'/'+id+'.js','src/elements/'+id+'.js'])]) {
+assert(pkg.files.includes('harvest/harvest.js'));
+assert(read('harvest/harvest.js').includes(read('LICENSE').trim()));
+assert(read('harvest/index.html').includes('harvest.js'));
+for (const p of ['harvest/harvest.js','core.js','pulpkit-ui.js',...ids.flatMap(id=>[id+'/'+id+'.js','src/elements/'+id+'.js'])]) {
   const result = spawnSync(process.execPath,['--check',new URL('../'+p,import.meta.url).pathname],{stdio:'inherit'});
   assert.equal(result.status,0,p);
 }
-console.log('Release structure, four registrations, package exports and syntax verified');
+console.log('Release structure, component registrations, package exports and syntax verified');

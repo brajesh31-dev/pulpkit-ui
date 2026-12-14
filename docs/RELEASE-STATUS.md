@@ -2,13 +2,20 @@
 
 Baseline: initial commit b3887c607aea0da0b8a4b66dbd6d538f1afbe919. Four components, existing standalone bundles, twelve fruit WebP sprites, five concept images and existing Chromium regression tooling. No GitHub Releases were listed at baseline.
 
-The checked-in application manifest is private. GitHub Releases and GitHub Packages have distributed v1.0.2; public npm is a separate, unverified channel. The maintainer confirmed on December 14, 2026 that all source code and artwork are his own work. The MIT license now lists Brajesh Kumar as the sole copyright holder; its full terms remain required in redistribution. This ownership declaration is self-reported, not independently verified.
+The checked-in application manifest is private. GitHub Releases and GitHub Packages have distributed v1.1.0; public npm is a separate, unverified channel. The maintainer confirmed on December 14, 2026 that all source code and artwork are his own work. The MIT license now lists Brajesh Kumar as the sole copyright holder; its full terms remain required in redistribution. This ownership declaration is self-reported, not independently verified.
 
 ## Automated verification infrastructure
 
 The repository now has CI, local archive installation checks, a three-engine Playwright matrix, Pages deployment and an explicitly gated GitHub Release workflow. Candidate archives are CI artifacts, not public registry publications. Check the latest Actions run for the exact commit before promoting a candidate. Do not infer success from workflow configuration alone.
 
-## Latest stable: v1.0.2
+## Latest stable: v1.1.0
+
+- [GitHub Release](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.1.0) includes a source ZIP, browser ZIP, umbrella tarball, five optional component archive downloads and SHA256SUMS. All eight downloadable archives matched the published checksums. The tag points to `81aac0279e677eae78025d4ea72480583e3c5fb9`.
+- [GitHub Packages workflow](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49378558203) verified the umbrella package `@brajesh31-dev/pulpkit-ui@1.1.0`. Separate registry packages were not published, per the release scope. This does not affect the component downloads attached to the one GitHub Release.
+- All five gallery additions are live, their shadcn entries were installed through the CLI fixture, and GitHub-backed jsDelivr scripts matched the tagged source bytes. See the [final verification record](../reports/FINAL_VERIFICATION.md) for exact runs.
+- Public npm publication is separate and was not attempted.
+
+## Previous stable: v1.0.2
 
 - [GitHub Release and checksum manifest](https://github.com/brajesh31-dev/pulpkit-ui/releases/tag/v1.0.2), with five downloadable archives plus `SHA256SUMS`. The [release workflow](https://github.com/brajesh31-dev/pulpkit-ui/actions/runs/49189719920) re-downloaded the assets, verified checksums and checked the scoped GitHub Packages install.
 - The release includes fixes for canceled pointer interactions and the optional capture helper. The [live Pages gallery](https://brajesh31-dev.github.io/pulpkit-ui/) updates from `main`; releases and tagged CDN scripts are version-pinned.

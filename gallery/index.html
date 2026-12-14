@@ -49,7 +49,19 @@
   .preview-panel { display: grid; grid-template-columns: minmax(0,1fr) minmax(42px, 27%); align-items: center; gap: 9px; min-height: 86px; }
   .preview-panel h3 { margin: 0 0 3px; font: 750 clamp(15px, 2.2vw, 20px)/1.18 Georgia,serif; }
   .preview-panel p { margin: 0; font-size: 12.5px; color: #59453c; }
-  .preview-panel img { display: block; width: 100%; max-height: 86px; object-fit: contain; filter: drop-shadow(0 6px 6px #6b442d38); }
+  .preview-raised-fruit { position: relative; isolation: isolate; display: grid; place-items: center; width: 100%; max-width: 106px; aspect-ratio: 1; margin: 0; justify-self: end; }
+  .preview-raised-fruit::before { content: ""; position: absolute; z-index: -1; inset: 1%; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 44%, #fff9 46% 48%, #92795c39 49% 51%, transparent 53% 58%), radial-gradient(circle at 39% 25%,#fffcf4,#dcc9b3 72%,#af9678); box-shadow: inset 0 1px 2px #fff9, 0 6px 9px #856f532d; }
+  .preview-raised-fruit::after { content: ""; position: absolute; inset: 11%; border-radius: 50%; pointer-events: none; background: radial-gradient(ellipse at 33% 22%,#fffa,transparent 43%); mix-blend-mode: screen; opacity: .56; }
+  .preview-raised-fruit img { position: absolute; inset: 13%; display: block; width: 74%; height: 74%; object-fit: contain; }
+  .preview-raised-fruit .fruit-rind { transform: translate(-3%,6%) rotate(-14deg) scale(1.03); filter: drop-shadow(0 6px 5px #533a3054); }
+  .preview-raised-fruit .fruit-cut { transform: translate(6%,-2%) rotate(11deg) scale(.92); filter: drop-shadow(0 2px 2px #59332270); }
+  @media (prefers-reduced-motion:no-preference) {
+    .piece[data-preview-beat=reveal] .fruit-rind { animation: orchard-rind-seat 580ms cubic-bezier(.22,.57,.27,1) both; }
+    .piece[data-preview-beat=reveal] .fruit-cut { animation: orchard-cut-seat 650ms cubic-bezier(.19,.94,.31,1.16) both; }
+  }
+  @keyframes orchard-rind-seat { 0% { transform: translate(0,0) rotate(-3deg) scale(.95); } 29% { transform: translate(-13%,12%) rotate(-26deg) scale(1.04); } }
+  @keyframes orchard-cut-seat { 0% { transform: translate(0,0) rotate(-8deg) scale(.88); } 34% { transform: translate(15%,-16%) rotate(23deg) scale(.96); } }
+  @media (forced-colors:active) { .preview-raised-fruit::before, .preview-raised-fruit::after { display: none; } }
   .note { margin: 40px auto 0; max-width: 680px; text-align: center; color: var(--mute); font-size: 13.5px; line-height: 1.5; }
   .note code { font: 12px ui-monospace, monospace; padding: 1px 5px; border-radius: 5px; background: var(--card); border: 1px solid var(--line); }
 </style>
@@ -71,7 +83,7 @@
     <ul role="list">
       <li><a class="pill" href="../harvest/">Harvest Window · interval</a></li>
       <li><a class="pill" href="../peel-radio/">Peel Radio Rail · single choice</a></li>
-      <li><a class="pill" href="../citrus-tabs/">Citrus Segment Tabs · standalone demo</a></li>
+      <li><a class="pill" href="#citrus-tabs">Citrus Segment Tabs · interactive card</a></li>
     </ul>
   </aside>
   <p class="note">Swipe downward or sideways to drop cleaved halves off-screen. Easter egg: swipe <strong>upward</strong> through any fruit to launch only that fruit into hang-time, then keep your finger down across multiple floating pieces for Double, Triple, Quad, Penta and Hexa combos. Sound plays after your first gesture; <code>PulpKit.Sound.on = false</code> turns it off.</p>
@@ -199,6 +211,7 @@ for (const it of ITEMS) {
     const card = document.createElement('section');
     card.className = 'piece';
     card.dataset.c = control.id;
+    card.id = control.id;
     card.innerHTML = `<div class="piece-head"><h2>${control.name}</h2><output aria-live="polite"></output></div>
       <p class="tag">${control.desc} <code>&lt;${control.tag}&gt;</code></p>
       <div class="stage preview-stage"><div data-mount></div>
@@ -219,13 +232,20 @@ for (const it of ITEMS) {
       const copy = document.createElement('p');
       copy.textContent = choice.copy;
       writing.append(title,copy);
-      const img = document.createElement('img');
-      img.src = new URL('../art/' + choice.photo, location.href).href;
-      img.alt = '';
-      img.width = 90;
-      img.height = 86;
-      img.loading = 'lazy';
-      panel.append(writing,img);
+      const fruit = document.createElement('figure');
+      fruit.className = 'preview-raised-fruit';
+      fruit.setAttribute('aria-hidden','true');
+      for (const [layer,file] of [['fruit-rind',choice.photo.replace('-cut.','-whole.')],['fruit-cut',choice.photo]]) {
+        const image = document.createElement('img');
+        image.className = layer;
+        image.src = new URL('../art/' + file,location.href).href;
+        image.alt = '';
+        image.width = 96;
+        image.height = 96;
+        image.loading = 'lazy';
+        fruit.append(image);
+      }
+      panel.append(writing,fruit);
       el.append(panel);
     }
     card.querySelector('[data-mount]').append(el);
@@ -241,10 +261,15 @@ for (const it of ITEMS) {
       reflect(); clearTimeout(phaseTimer); phaseTimer = null;
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setPhase(3); return; }
       setPhase(2);
-      phaseTimer = setTimeout(() => { phaseTimer = null; setPhase(3); }, 650);
+      delete card.dataset.previewBeat;
+      void card.offsetWidth;
+      card.dataset.previewBeat = 'reveal';
+      phaseTimer = setTimeout(() => {
+        phaseTimer = null; delete card.dataset.previewBeat; setPhase(3);
+      }, 950);
     });
     card.querySelector('[data-reset]').addEventListener('click', () => {
-      clearTimeout(phaseTimer); phaseTimer = null; el.value = control.initial; setPhase(0); reflect();
+      clearTimeout(phaseTimer); phaseTimer = null; delete card.dataset.previewBeat; el.value = control.initial; setPhase(0); reflect();
     });
     const url = fileUrl(control.id);
     const example = `<${control.tag} label="${control.label}" active="${control.initial}">`
